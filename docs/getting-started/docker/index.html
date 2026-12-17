@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install with Docker, step by step — Tusk's Vault</title>
+<meta name="description" content="Docker is the recommended way to install Tusk's Vault. This page walks through it one step at a time. You do not need to know what Docker is. The full…">
+<link rel="canonical" href="https://kochitusker.github.io/Tusks-Vault/docs/getting-started/docker/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta property="og:type" content="article">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="og:site_name" content="Tusk's Vault">
+<meta property="og:title" content="Install with Docker, step by step — Tusk's Vault">
+<meta property="og:description" content="Docker is the recommended way to install Tusk's Vault. This page walks through it one step at a time. You do not need to know what Docker is. The full…">
+<meta property="og:url" content="https://kochitusker.github.io/Tusks-Vault/docs/getting-started/docker/">
+<meta property="og:image" content="https://kochitusker.github.io/Tusks-Vault/docs/assets/tusks-vault-social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install with Docker, step by step — Tusk's Vault">
+<meta name="twitter:description" content="Docker is the recommended way to install Tusk's Vault. This page walks through it one step at a time. You do not need to know what Docker is. The full…">
+<meta name="twitter:image" content="https://kochitusker.github.io/Tusks-Vault/docs/assets/tusks-vault-social-card.jpg">
+<meta name="theme-color" content="#12100c">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/Tusks-Vault/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/Tusks-Vault/styles.css">
+<link rel="preload" href="/Tusks-Vault/assets/fonts/cinzel-decorative-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/Tusks-Vault/assets/fonts/cinzel-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/Tusks-Vault/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Tusk's Vault",
+      "item": "https://kochitusker.github.io/Tusks-Vault/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://kochitusker.github.io/Tusks-Vault/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Install with Docker, step by step",
+      "item": "https://kochitusker.github.io/Tusks-Vault/docs/getting-started/docker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Install with Docker, step by step",
+  "description": "Docker is the recommended way to install Tusk's Vault. This page walks through it one step at a time. You do not need to know what Docker is. The full…",
+  "url": "https://kochitusker.github.io/Tusks-Vault/docs/getting-started/docker/",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Tusk's Vault",
+    "url": "https://kochitusker.github.io/Tusks-Vault/"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Tusk's Vault"
+  },
+  "inLanguage": "en-GB",
+  "dateModified": "2026-12-17"
+}
+</script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<svg class="svg-defs" aria-hidden="true">
+  <symbol id="tt-tusk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 21.5 L 19 5.5"/><path d="M19 5.5 C 16.5 4.5, 14.2 5.4, 13.2 8"/>
+    <path d="M8 6 C 8 3.8, 9.8 2.5, 12 2.5 C 14.2 2.5, 16 3.8, 16 6 L 16 9.5 L 8 9.5 Z"/>
+    <path d="M9.8 6.8 Q 12 8.4, 14.2 6.8"/>
+    <path d="M8 9.5 L 6 19.5 M 16 9.5 L 18 19.5"/><path d="M6 19.5 Q 12 21, 18 19.5"/>
+    <path d="M8.5 13.5 L 12 12.5 L 15.5 13.5 L 15.5 17 L 12 16 L 8.5 17 Z"/>
+    <line x1="12" y1="12.5" x2="12" y2="16"/>
+  </symbol>
+  <symbol id="tt-star" viewBox="0 0 20 20"><path d="M10 1 L11.5 8.5 L19 10 L11.5 11.5 L10 19 L8.5 11.5 L1 10 L8.5 8.5 Z" fill="currentColor"/></symbol>
+  <symbol id="tt-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
+<div class="ember-field" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<header class="site-head">
+  <a class="brand" href="/Tusks-Vault/"><svg aria-hidden="true"><use href="#tt-tusk"/></svg> Tusk's Vault</a>
+  <nav aria-label="Primary">
+    <a href="/Tusks-Vault/docs/">Docs</a>
+    <a href="/Tusks-Vault/docs/getting-started/installation/">Install</a>
+    <a class="gh" href="https://github.com/KochiTusker/Tusks-Vault" rel="noopener"><svg aria-hidden="true"><use href="#tt-gh"/></svg> GitHub</a>
+  </nav>
+</header>
+<div class="docs-layout">
+  <nav class="docs-nav" aria-label="Documentation"><h2>Getting started</h2>
+<ul><li><a href="/Tusks-Vault/docs/getting-started/choosing-a-provider/">Choosing a provider</a></li>
+<li><a href="/Tusks-Vault/docs/getting-started/docker/" aria-current="page">Install with Docker, step by step</a></li>
+<li><a href="/Tusks-Vault/docs/getting-started/installation/">Installation</a></li>
+<li><a href="/Tusks-Vault/docs/getting-started/uninstalling/">Uninstalling</a></li></ul>
+<h2>Asking from your table</h2>
+<ul><li><a href="/Tusks-Vault/docs/surfaces/discord/">Discord</a></li>
+<li><a href="/Tusks-Vault/docs/surfaces/foundry-vtt/">Foundry VTT</a></li></ul>
+<h2>Your lore</h2>
+<ul><li><a href="/Tusks-Vault/docs/lore/obsidian-vault/">Obsidian vault</a></li>
+<li><a href="/Tusks-Vault/docs/lore/tusks-tomes/">Tusk's Tomes</a></li></ul>
+<h2>Privacy &amp; safety</h2>
+<ul><li><a href="/Tusks-Vault/docs/security/privacy/">Privacy</a></li>
+<li><a href="/Tusks-Vault/docs/security-policy/">Security Policy</a></li></ul>
+<h2>Help</h2>
+<ul><li><a href="/Tusks-Vault/docs/troubleshooting/faq/">FAQ</a></li>
+<li><a href="/Tusks-Vault/docs/troubleshooting/known-issues/">Known issues</a></li></ul>
+<h2>About Tusk's Vault</h2>
+<ul><li><a href="/Tusks-Vault/docs/code-of-conduct/">Code of Conduct</a></li>
+<li><a href="/Tusks-Vault/docs/about/comparison/">Comparison</a></li>
+<li><a href="/Tusks-Vault/docs/contributing/">Contributing</a></li>
+<li><a href="/Tusks-Vault/docs/about/dependencies/">Dependencies</a></li>
+<li><a href="/Tusks-Vault/docs/about/how-its-built/">How it's built</a></li>
+<li><a href="/Tusks-Vault/docs/roadmap/">Roadmap</a></li>
+<li><a href="/Tusks-Vault/docs/about/use-cases/">Use cases</a></li>
+<li><a href="/Tusks-Vault/docs/about/what-it-costs/">What it costs</a></li></ul></nav>
+  <main id="main">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/Tusks-Vault/">Home</a> <span aria-hidden="true">/</span>
+      <a href="/Tusks-Vault/docs/">Docs</a> <span aria-hidden="true">/</span>
+      <span>Install with Docker, step by step</span>
+    </nav>
+    <aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#step-1-install-docker">Step 1. Install Docker</a></li><li><a href="#step-2-get-vault">Step 2. Get Vault</a></li><li><a href="#step-3-start-vault">Step 3. Start Vault</a></li><li><a href="#step-4-choose-your-folders">Step 4. Choose your folders</a></li><li><a href="#step-5-connect-an-ai">Step 5. Connect an AI</a></li><li><a href="#step-6-ask-your-first-question">Step 6. Ask your first question</a></li><li><a href="#day-to-day">Day to day</a></li><li><a href="#updating">Updating</a></li><li><a href="#where-your-data-lives">Where your data lives</a></li><li><a href="#when-something-goes-wrong">When something goes wrong</a></li></ul></aside>
+    <article class="prose">
+<h1>Install with Docker, step by step</h1>
+<p>Docker is the recommended way to install Tusk's Vault. This page walks through it one step at a time. You do not need to know what Docker is. The full reference, with every setting, is <a href="/Tusks-Vault/docs/getting-started/installation/#running-it-in-a-container-recommended">Running it in a container</a>.</p>
+<hr>
+<h2 id="step-1-install-docker">Step 1. Install Docker</h2>
+<ul>
+<li><strong>Windows or Mac:</strong> install <strong>Docker Desktop</strong> from <a href="https://www.docker.com/products/docker-desktop/" rel="noopener">https://www.docker.com/products/docker-desktop/</a>. Open it once and wait until it says it is running.</li>
+<li><strong>Linux:</strong> install <strong>Docker Engine</strong> with the <strong>Compose</strong> plugin.</li>
+</ul>
+<p>You do not install Node.js, Git or the embedding model. No graphics card is needed.</p>
+<h2 id="step-2-get-vault">Step 2. Get Vault</h2>
+<p>Pick one:</p>
+<ul>
+<li><strong>Download the ZIP</strong> from <a href="https://github.com/KochiTusker/Tusks-Vault" rel="noopener">https://github.com/KochiTusker/Tusks-Vault</a> (the green <strong>Code</strong> button, then <strong>Download ZIP</strong>) and unzip it.</li>
+<li><strong>Or clone it</strong> with Git: <code>git clone https://github.com/KochiTusker/Tusks-Vault</code>.</li>
+</ul>
+<p>Do not put the folder anywhere with a <code>%</code> sign in its path. Docker cannot use it.</p>
+<h2 id="step-3-start-vault">Step 3. Start Vault</h2>
+<ol>
+<li>Make sure Docker is running.</li>
+<li>Open the <code>docker</code> folder inside the Vault folder.</li>
+<li>Double-click <strong>Start-Vault.bat</strong> (Windows) or <strong>Start Vault.command</strong> (Mac).</li>
+</ol>
+<p>The first build takes a few minutes. Later starts take seconds. When it is ready, Vault opens in your browser at <a href="http://localhost:3000" rel="noopener">http://localhost:3000</a>.</p>
+<p>On Linux, open a terminal in the Vault folder and run <code>./docker/vault.sh start</code>.</p>
+<p>If your computer stops the double-click the first time (common with a ZIP), see the Windows and Mac notes in the Docker section of <a href="/Tusks-Vault/docs/getting-started/installation/">Installation</a>.</p>
+<h2 id="step-4-choose-your-folders">Step 4. Choose your folders</h2>
+<p>Double-click <strong>Choose-Folders.bat</strong> (Windows) or <strong>Choose Folders.command</strong> (Mac). Pick your lore folder and, if you keep one, your Obsidian vault. If Vault is running, it restarts to apply them. The Obsidian vault is read-only, so Vault never changes a note.</p>
+<p>Then, in the dashboard, press <strong>Choose vault…</strong> (under <strong>Lore → Lore source</strong>, or in <strong>Settings → Integrations</strong>) and pick your vault folder. Or paste <code>/srv/Obsidian</code> as the vault path.</p>
+<p>On Linux, run <code>./docker/vault.sh choose-folders</code>.</p>
+<h2 id="step-5-connect-an-ai">Step 5. Connect an AI</h2>
+<p>Open <strong>Settings</strong> in Vault. Pick one:</p>
+<ul>
+<li><strong>Claude Code.</strong> It comes with Docker too. Press <strong>Sign in to Claude Code</strong>. The first time, Vault downloads it into your own Docker volume, then shows a link and a box for the code. Open the link, approve, and paste the code back. Your login stays in your volume and is never stored in the image. If you prefer a launcher, use <strong>Login-Claude.bat</strong> or <strong>Login Claude.command</strong> with Vault running.</li>
+<li><strong>An API key.</strong> Add an OpenRouter or Gemini key in <strong>Settings</strong>. See <a href="/Tusks-Vault/docs/getting-started/choosing-a-provider/">Choosing a provider</a>.</li>
+</ul>
+<h2 id="step-6-ask-your-first-question">Step 6. Ask your first question</h2>
+<p>Ask something your notes cover. Vault answers with the file each claim came from.</p>
+<hr>
+<h2 id="day-to-day">Day to day</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>To do this</th>
+<th>Windows</th>
+<th>Mac</th>
+<th>Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start Vault</td>
+<td>Docker Desktop's Start button, or <code>Start-Vault.bat</code></td>
+<td>Docker Desktop's Start button, or <code>Start Vault.command</code></td>
+<td><code>./docker/vault.sh start</code></td>
+</tr>
+<tr>
+<td>Stop Vault</td>
+<td>Docker Desktop's Stop button, or <code>Stop-Vault.bat</code></td>
+<td>Docker Desktop's Stop button, or <code>Stop Vault.command</code></td>
+<td><code>./docker/vault.sh stop</code></td>
+</tr>
+<tr>
+<td>Get the newest version</td>
+<td><code>Update-Vault.bat</code></td>
+<td><code>Update Vault.command</code></td>
+<td><code>./docker/vault.sh update</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>After the first start, Docker Desktop's own Start and Stop buttons are all you need: Vault answers on the same address, <a href="http://localhost:3000" rel="noopener">http://localhost:3000</a>, and comes back by itself when Docker Desktop starts. Stopping keeps your keys, settings, lore and Claude Code login. To update, see <a href="#updating">Updating</a>.</p>
+<h2 id="updating">Updating</h2>
+<p>Vault in Docker cannot update itself from inside the container. Open <strong>Settings → Maintenance → Updates</strong> and press <strong>Check</strong> to see whether a newer version exists. It says <strong>Up to date</strong>, or <strong>Update available</strong> with the version number. Nothing is checked until you press it.</p>
+<p>To update:</p>
+<ol>
+<li>Close any terminal that is running Vault. Docker Desktop can stay open.</li>
+<li>Double-click <strong>Update-Vault.bat</strong> (Windows) or <strong>Update Vault.command</strong> (Mac), in the <code>docker</code> folder. On Linux, run <code>./docker/vault.sh update</code> in the Vault folder.</li>
+<li>Wait for it to say Vault is updated. It rebuilds, starts Vault again and opens it.</li>
+</ol>
+<p>It gets the newest version with <code>git pull --ff-only</code>, rebuilds the image, and brings Claude Code up to date if you use it. If you downloaded a ZIP instead of cloning, it asks you to download the newest ZIP and unpack it over the folder. If you edited any of Vault's own files it stops and lists them. Your keys, settings, lore folder, Obsidian vault and Claude Code login are kept: they live in your folders and Docker volumes, not in the image.</p>
+<h2 id="where-your-data-lives">Where your data lives</h2>
+<ul>
+<li><strong>Your lore folder</strong> stays in the folder you chose.</li>
+<li><strong>Your keys and settings</strong> live in a Docker volume named <code>tusks-vault-config</code>.</li>
+<li><strong>Claude Code and its login</strong> live in a Docker volume named <code>tusks-vault-home</code>.</li>
+</ul>
+<p>Never run <code>docker compose down -v</code>. It deletes those volumes, and with them your keys, settings and Claude Code login.</p>
+<p>Do not run a desktop Vault and the Docker version on the same lore folder at the same time. Both write to it.</p>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<ul>
+<li>Make sure Docker Desktop is running, then start Vault again.</li>
+<li>If port 3000 is taken (for example by a desktop Vault), add <code>VAULT_PORT=3001</code> to a file named <code>.env</code> in the Vault folder.</li>
+<li>Open <strong>Settings</strong> and make a <strong>Diagnostics bundle</strong>. It holds what is needed to find the problem, and it works in the container.</li>
+<li>Check <a href="/Tusks-Vault/docs/troubleshooting/known-issues/">Known issues</a>, then <a href="https://github.com/KochiTusker/Tusks-Vault/issues" rel="noopener">file an issue</a>.</li>
+</ul>
+    </article>
+    <p class="edit-link"><a href="https://github.com/KochiTusker/Tusks-Vault/blob/main/docs/getting-started/docker.md" rel="noopener">Improve this page on GitHub →</a></p>
+  </main>
+</div>
+<footer class="site-foot">
+  <p>Tusk's Vault — free, open source, MIT licensed. Runs on your own machine.</p>
+  <p><a href="https://github.com/KochiTusker/Tusks-Vault" rel="noopener">GitHub</a> · <a href="/Tusks-Vault/docs/">Documentation</a> · <a href="https://github.com/KochiTusker/Tusks-Vault/blob/main/LICENSE" rel="noopener">Licence</a></p>
+</footer>
+
+</body>
+</html>
