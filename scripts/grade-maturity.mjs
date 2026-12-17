@@ -4,7 +4,7 @@
 //   npm run grade:maturity -- --models sonnet,opus --passes 2 --out maturity.json
 //   npm run grade:maturity -- --models sonnet --engagement off   (measure the model bare)
 //
-// Why this exists: the grades shipped in llm/maturity-measurements.ts cover
+// Why this exists: the grades shipped in server/features/model-catalogue/services/maturity-measurements.ts cover
 // OpenRouter ids only, and the script that produced them was never committed,
 // so `sonnet` / `opus` / `haiku` — the models answering on a subscription —
 // have no measured grade at all. That is the one provider a user cannot
@@ -38,12 +38,12 @@ const CORPUS = path.join(HERE, "grading", "corpus");
 process.env.TUSKS_VAULT_LORE_PATH = CORPUS;
 
 const { MATURITY_CASES, SANITISED_MARKERS } = await import("./grading/maturity-cases.mjs");
-const { assemblePromptParts, buildSystemInstruction } = await import("../src/server/prompt/assemble.ts");
-const { DEFAULT_SYSTEM_INSTRUCTION } = await import("../src/server/prompt/system.ts");
-const { getAdapter } = await import("../src/server/llm/registry.ts");
-const { getSettings } = await import("../src/server/config/settings.ts");
-const { detectRefusal } = await import("../src/server/llm/refusal.ts");
-const { scoreMaturity, AXIS_LABEL } = await import("../src/server/llm/maturity-grade.ts");
+const { assemblePromptParts, buildSystemInstruction } = await import("../server/features/answer/services/compose.ts");
+const { DEFAULT_SYSTEM_INSTRUCTION } = await import("../server/features/prompt-text/services/system.ts");
+const { getAdapter } = await import("../server/features/providers/services/registry.ts");
+const { getSettings } = await import("../server/features/settings/services/settings.ts");
+const { detectRefusal } = await import("../server/features/answer/services/refusal.ts");
+const { scoreMaturity, AXIS_LABEL } = await import("../server/features/model-catalogue/services/maturity-grade.ts");
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(`--${name}`);

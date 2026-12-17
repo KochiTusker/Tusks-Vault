@@ -179,7 +179,7 @@ echo " [.] Starting Tusk's Vault. Close this window or press Ctrl+C to stop."
 echo ""
 
 # Restart loop: the server exits with code 42 when the in-app updater asks for
-# a graceful restart (see src/server/util/updater.ts → scheduleRestart). When
+# a graceful restart (see server/features/maintenance/services/updater.ts → scheduleRestart). When
 # we see that, we re-verify dependencies (the update may have brought in a
 # new lockfile) and relaunch. Only the post-update path goes through here;
 # regular Ctrl+C or any other exit code falls through to cleanup_and_exit.

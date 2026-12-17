@@ -15,15 +15,16 @@ import fs from "node:fs";
 import path from "node:path";
 import mammoth from "mammoth";
 
-const { sectionDocument } = await import("../src/server/knowledge/units.ts");
-const { splitFrontmatter, parseDeclaredEntities, applyDeclarations } = await import(
-  "../src/server/knowledge/doc-frontmatter.ts"
+const { sectionDocument } = await import("../server/features/lore/services/units.ts");
+const { parseDeclaredEntities, applyDeclarations } = await import(
+  "../server/features/lore/services/doc-frontmatter.ts"
 );
-const { planForge, buildIndexNotes } = await import("../src/server/forge/plan.ts");
-const { renderNote } = await import("../src/server/forge/schema.ts");
-const { linkAll } = await import("../src/server/forge/link.ts");
-const { FORGED_VAULT_MARKER } = await import("../src/server/knowledge/loader.ts");
-const { deleteVaultMap } = await import("../src/server/knowledge/obsidian/map.ts");
+const { splitFrontmatter } = await import("../server/features/lore/services/frontmatter.ts");
+const { planForge, buildIndexNotes } = await import("../server/features/forge/services/plan.ts");
+const { renderNote } = await import("../server/features/forge/services/schema.ts");
+const { linkAll } = await import("../server/features/forge/services/link.ts");
+const { FORGED_VAULT_MARKER } = await import("../server/features/lore/services/loader.ts");
+const { deleteVaultMap } = await import("../server/features/lore/services/obsidian/map.ts");
 
 /** Marks a directory as this tool's output. Two jobs: the forge refuses to
  *  write into a non-empty folder that lacks it — the target could be

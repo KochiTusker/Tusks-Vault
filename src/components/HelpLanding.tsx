@@ -42,7 +42,7 @@ type Meta = {
   tone: "gold" | "ember" | "crimson" | "moon";
 };
 
-// One entry per doc, keyed by the slug src/server/routes/docs.ts derives from
+// One entry per doc, keyed by the slug server/features/help/routes/docs.ts derives from
 // the file path. Blurbs answer "why would I open this", not "what is it
 // called" -- the title is already on the tile.
 const META: Record<string, Meta> = {

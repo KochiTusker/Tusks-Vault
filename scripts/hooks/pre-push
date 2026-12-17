@@ -6,7 +6,7 @@
 #
 #   Stage 1 (ALL remotes): run `npm run verify` — defined in package.json as
 #     exactly the set of gates CI runs (typecheck, vitest, dev-mode tree
-#     audit, contracts audit). Aborts on any failure so a broken push never
+#     audit, contracts audit, dead code). Aborts on any failure so a broken push never
 #     reaches CI. One definition, two callers: this hook and CI drifting
 #     apart is not hypothetical — a hook that runs a subset of CI goes green
 #     locally and red remotely on failures nothing local could have caught.

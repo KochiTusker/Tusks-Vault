@@ -1,4 +1,4 @@
-import { startServer } from "./src/server/index";
+import { startServer } from "./server/index";
 
 startServer().catch(err => {
   console.error("Fatal startup error:", err);

@@ -2,35 +2,36 @@ import { useEffect, useRef, useState } from "react";
 import { Coffee } from "lucide-react";
 import { Header } from "./components/Header";
 import { Astrolabe } from "./components/Astrolabe";
-import { FaqPage } from "./components/FaqPage";
-import { BeginnerGuidePage } from "./components/BeginnerGuidePage";
-import { AboutPage } from "./components/AboutPage";
-import { DocsViewer } from "./components/DocsViewer";
+import { HelpView, type HelpPage } from "./components/HelpView";
 import { Tabs, TabsList, TabsTrigger } from "./components/ui/Tabs";
 import { usePersonas } from "./hooks/usePersonas";
+import { useKeyVault } from "./hooks/useKeyVault";
+import { useModelList } from "./hooks/useModelList";
+import { useDiscordStatus } from "./hooks/useDiscordStatus";
 import { PersonasPanel } from "./components/panels/PersonasPanel";
+import { ClaudeCodeCard } from "./components/panels/ClaudeCodeCard";
 import { KeyVaultPanel } from "./components/panels/KeyVaultPanel";
 import { FirstRunBanner } from "./components/panels/FirstRunBanner";
 import { BotPauseCard } from "./components/panels/BotPauseCard";
 import { StatStrip } from "./components/panels/StatStrip";
-import { ActiveProviderPanel, type AvailableModel, type ProviderSlot } from "./components/panels/ActiveProviderPanel";
+import { ActiveProviderPanel, type ProviderSlot } from "./components/panels/ActiveProviderPanel";
 import { GuardrailsPanel, type GuardrailFlags } from "./components/panels/GuardrailsPanel";
 import { CampaignPanel, type CampaignTab, type Clarification, type LoreGap } from "./components/panels/CampaignPanel";
 import { LorePanel, type KnowledgeFile, type TomesChronicle, type TomesProbe, type TusksLoreProbe } from "./components/panels/LorePanel";
 import { ObsidianVaultPanel, type VaultStatus } from "./components/panels/ObsidianVaultPanel";
 import { SettingsPanel } from "./components/panels/SettingsPanel";
+import { VaultChooser } from "./components/panels/VaultChooser";
 import { SurfacesPanel } from "./components/panels/SurfacesPanel";
 import { OpenRouterBrowser } from "./components/panels/OpenRouterBrowser";
 import { DiscordSetupModal } from "./components/panels/DiscordSetupModal";
 import { OllamaInfoModal } from "./components/panels/OllamaInfoModal";
 import { transitionOrJustDo } from "./lib/viewTransition";
+import { readJson, sendJson } from "./lib/api";
 import {
   KEY_SECTIONS,
+  PROVIDER_LABEL,
   type LlmProvider,
   type LlmTier,
-  type KeyTier,
-  type StoredKey,
-  type TestResult,
 } from "./types/keys";
 void KEY_SECTIONS;
 
@@ -40,7 +41,6 @@ void KEY_SECTIONS;
 // documentation, and seven top-level tabs made the four that matter harder
 // to find.
 export type View = "home" | "lore" | "settings" | "help";
-type HelpPage = "docs" | "beginner" | "faq" | "about";
 
 // Pricing hints displayed next to model dropdown options. Substring matching
 // on Gemini's stable naming convention gives useful signal — flash/lite is
@@ -67,13 +67,6 @@ function modelCostHint(provider: LlmProvider, modelId: string): string {
 }
 
 const BMC_URL = "https://buymeacoffee.com/kochitusker";
-
-const PROVIDER_LABEL: Record<LlmProvider, string> = {
-  gemini: "Google Gemini",
-  openrouter: "OpenRouter",
-  claudeCode: "Claude Code (subscription)",
-  ollama: "Ollama (local)",
-};
 
 interface BotStatus {
   status: string;
@@ -150,38 +143,24 @@ export default function App() {
   const [tomesProbe, setTomesProbe] = useState<TomesProbe | null>(null);
   const [tusksLore, setTusksLore] = useState<TusksLoreProbe | null>(null);
   const [tomesChronicles, setTomesChronicles] = useState<TomesChronicle[]>([]);
-  const [availableModels, setAvailableModels] = useState<AvailableModel[]>([]);
-  // Probe state. Deliberately separate from the model list: the list is free
-  // to fetch, the probe spends a token per model, so it never runs implicitly.
-  const [probeSlot, setProbeSlot] = useState<string | null>(null);
-  const [probedAt, setProbedAt] = useState<string | null>(null);
-  const [probing, setProbing] = useState(false);
-  const [modelsLoading, setModelsLoading] = useState(false);
-  const [modelsReason, setModelsReason] = useState<string | null>(null);
+  const {
+    availableModels, probeSlot, probedAt, probing, modelsLoading, modelsReason,
+    fetchAvailableModels, probeModels,
+  } = useModelList();
   const [providerStatuses, setProviderStatuses] = useState<ProviderStatusEntry[]>([]);
   // Which lore source is live. Owned here because both the source picker and
   // the Lore tab's provenance lines read it.
   const [vaultStatus, setVaultStatus] = useState<VaultStatus | null>(null);
-  const [keys, setKeys] = useState<StoredKey[]>([]);
-  const [activeKey, setActiveKey] = useState<StoredKey | null>(null);
+  const {
+    keys, activeKey, addKeyFor, setAddKeyFor, newKeyProvider, setNewKeyProvider,
+    newKeyLabel, setNewKeyLabel, newKeyTier, setNewKeyTier, newKeyValue, setNewKeyValue,
+    savingKey, keyTestResults, fetchKeys, submitNewKey, deleteStoredKey, testKey,
+  } = useKeyVault(() => fetchProviders());
   const [showOllamaInfo, setShowOllamaInfo] = useState(false);
   const [showDiscordSetup, setShowDiscordSetup] = useState(false);
-  const [discordConfigured, setDiscordConfigured] = useState(false);
-  const [discordMaskedToken, setDiscordMaskedToken] = useState<string | null>(null);
-  const [discordAppId, setDiscordAppId] = useState<string>("");
-  const [discordInviteUrl, setDiscordInviteUrl] = useState<string | null>(null);
-  // Per-slot inline add-key form (KeyVaultPanel). Slot keys look like
-  // `gemini:paid`, `anthropic:n/a` — each provider sub-section has its own
-  // expand-to-add form rather than one global modal.
-  const [addKeyFor, setAddKeyFor] = useState<string | null>(null);
-  const [newKeyProvider, setNewKeyProvider] = useState<LlmProvider>("gemini");
-  const [newKeyLabel, setNewKeyLabel] = useState("");
-  const [newKeyTier, setNewKeyTier] = useState<KeyTier>("free");
-  const [newKeyValue, setNewKeyValue] = useState("");
-  const [savingKey, setSavingKey] = useState(false);
+  const { discordConfigured, discordMaskedToken, discordAppId, discordInviteUrl, fetchDiscord } = useDiscordStatus();
   const [savingSettings, setSavingSettings] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
-  const [keyTestResults, setKeyTestResults] = useState<Record<string, TestResult>>({});
 
   // Persona state, owned by a dedicated hook. Personas ship with the app,
   // so there is no install state to consult before fetching them.
@@ -218,8 +197,7 @@ export default function App() {
 
   const fetchStatus = async () => {
     try {
-      const res = await fetch("/api/status");
-      setStatus(await res.json());
+      setStatus(await readJson("/api/status"));
     } catch (err) {
       console.error("Failed to fetch status", err);
     } finally {
@@ -229,8 +207,7 @@ export default function App() {
 
   const fetchKnowledge = async () => {
     try {
-      const res = await fetch("/api/knowledge");
-      setKnowledgeFiles(await res.json());
+      setKnowledgeFiles(await readJson("/api/knowledge"));
     } catch (err) {
       console.error("Failed to fetch knowledge base", err);
     }
@@ -238,8 +215,7 @@ export default function App() {
 
   const fetchClarifications = async () => {
     try {
-      const res = await fetch("/api/clarifications");
-      setClarifications(await res.json());
+      setClarifications(await readJson("/api/clarifications"));
     } catch (err) {
       console.error("Failed to fetch clarifications", err);
     }
@@ -247,8 +223,7 @@ export default function App() {
 
   const fetchLoreGaps = async () => {
     try {
-      const res = await fetch("/api/lore-gaps");
-      setLoreGaps(await res.json());
+      setLoreGaps(await readJson("/api/lore-gaps"));
     } catch (err) {
       console.error("Failed to fetch lore gaps", err);
     }
@@ -256,8 +231,7 @@ export default function App() {
 
   const fetchSettings = async () => {
     try {
-      const res = await fetch("/api/settings");
-      const data = await res.json();
+      const data = await readJson("/api/settings");
       setSystemInstruction(data.systemInstruction);
       if (data.provider) setProvider(data.provider);
       if (data.proModel) setProModel(data.proModel);
@@ -295,28 +269,15 @@ export default function App() {
 
   const fetchProviders = async () => {
     try {
-      const res = await fetch("/api/providers");
-      setProviderStatuses(await res.json());
+      setProviderStatuses(await readJson("/api/providers"));
     } catch (err) {
       console.error("Failed to fetch providers", err);
     }
   };
 
-  const fetchKeys = async () => {
-    try {
-      const res = await fetch("/api/keys");
-      const data = await res.json();
-      setKeys(data.keys || []);
-      setActiveKey(data.active || null);
-    } catch (err) {
-      console.error("Failed to fetch keys", err);
-    }
-  };
-
   const fetchTomesStatus = async () => {
     try {
-      const res = await fetch("/api/integrations/tomes");
-      const data = await res.json();
+      const data = await readJson("/api/integrations/tomes");
       setTomesProbe(data.probe);
       setTomesChronicles(data.chronicles || []);
     } catch (err) {
@@ -331,77 +292,14 @@ export default function App() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setTusksLore(await res.json());
     } catch (err) {
-      console.error("Failed to probe Tusks-Lore", err);
+      console.error("Failed to probe the lore folder", err);
       setTusksLore(null);
-    }
-  };
-
-  const fetchAvailableModels = async () => {
-    setModelsLoading(true);
-    try {
-      const res = await fetch("/api/models");
-      const data = await res.json();
-      if (data.available) {
-        setAvailableModels(data.models || []);
-        setModelsReason(null);
-        setProbeSlot(data.probeSlot ?? null);
-        setProbedAt(data.probedAt ?? null);
-      } else {
-        setAvailableModels([]);
-        setModelsReason(data.reason || null);
-        setProbeSlot(null);
-        setProbedAt(null);
-      }
-    } catch (err) {
-      console.error("Failed to fetch model list", err);
-      setAvailableModels([]);
-      setModelsReason("Could not reach the model list endpoint.");
-    } finally {
-      setModelsLoading(false);
-    }
-  };
-
-  // One real call per model, so the user asks for it explicitly. Refetching
-  // the list afterwards is what carries the verdicts back into the dropdown.
-  const probeModels = async () => {
-    if (!probeSlot) return;
-    setProbing(true);
-    try {
-      const res = await fetch("/api/models/probe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slot: probeSlot }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setModelsReason(data.error ?? "The test could not be run.");
-        return;
-      }
-      await fetchAvailableModels();
-    } catch (err) {
-      console.error("Model probe failed", err);
-    } finally {
-      setProbing(false);
-    }
-  };
-
-  const fetchDiscord = async () => {
-    try {
-      const res = await fetch("/api/discord");
-      const data = await res.json();
-      setDiscordConfigured(!!data.tokenConfigured);
-      setDiscordMaskedToken(data.maskedToken || null);
-      setDiscordAppId(data.appId || "");
-      setDiscordInviteUrl(data.inviteUrl || null);
-    } catch (err) {
-      console.error("Failed to fetch discord status", err);
     }
   };
 
   const fetchLogs = async () => {
     try {
-      const res = await fetch("/api/logs");
-      setLogs(await res.json());
+      setLogs(await readJson("/api/logs"));
     } catch (err) {
       console.error("Failed to fetch logs", err);
     }
@@ -441,68 +339,9 @@ export default function App() {
 
   // ── Actions ──────────────────────────────────────────────────────────
 
-  const submitNewKey = async () => {
-    if (!newKeyValue.trim()) return;
-    setSavingKey(true);
-    try {
-      const res = await fetch("/api/keys", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          provider: newKeyProvider,
-          label: newKeyLabel || `${PROVIDER_LABEL[newKeyProvider]} key`,
-          // Gemini is the only provider whose free and paid projects bill
-          // separately, so it is the only one carrying a tier.
-          tier: newKeyProvider === "gemini" ? newKeyTier : "n/a",
-          key: newKeyValue,
-        }),
-      });
-      if (res.ok) {
-        setNewKeyLabel("");
-        setNewKeyValue("");
-        setAddKeyFor(null);
-        await fetchKeys();
-        await fetchProviders();
-      }
-    } catch (err) {
-      console.error("Failed to add key", err);
-    } finally {
-      setSavingKey(false);
-    }
-  };
-
-  const deleteStoredKey = async (id: string) => {
-    try {
-      await fetch(`/api/keys/${id}`, { method: "DELETE" });
-      await fetchKeys();
-      await fetchProviders();
-    } catch (err) {
-      console.error("Failed to delete key", err);
-    }
-  };
-
-  const testKey = async (id: string) => {
-    setKeyTestResults(prev => ({ ...prev, [id]: { status: "pending" } }));
-    try {
-      const res = await fetch(`/api/keys/${id}/test`, { method: "POST" });
-      const data = await res.json();
-      if (data.ok) {
-        setKeyTestResults(prev => ({ ...prev, [id]: { status: "ok", modelCount: data.modelCount } }));
-      } else {
-        setKeyTestResults(prev => ({ ...prev, [id]: { status: "fail", error: data.error || "Unknown error" } }));
-      }
-    } catch (err) {
-      setKeyTestResults(prev => ({ ...prev, [id]: { status: "fail", error: (err as Error).message } }));
-    }
-  };
-
   const selectChannel = async (kind: "key" | "ollama" | "claudeCode", id?: string) => {
     try {
-      const res = await fetch("/api/active-channel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(kind === "key" ? { kind, id } : { kind }),
-      });
+      const res = await sendJson("/api/active-channel", "POST", kind === "key" ? { kind, id } : { kind });
       if (res.ok) {
         await fetchKeys();
         await fetchSettings();
@@ -531,11 +370,7 @@ export default function App() {
     setFlashModel(id);
     try {
       setSavingSettings(true);
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proModel: id, flashModel: id }),
-      });
+      const res = await sendJson("/api/settings", "POST", { proModel: id, flashModel: id });
       if (res.ok) {
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 1800);
@@ -564,11 +399,7 @@ export default function App() {
     const next = !speculativeMode;
     setSpeculativeMode(next);
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ speculativeMode: next }),
-      });
+      const res = await sendJson("/api/settings", "POST", { speculativeMode: next });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const saved = data?.settings?.speculativeMode;
@@ -593,11 +424,7 @@ export default function App() {
     const next = !includeReferences;
     setIncludeReferences(next);
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ includeReferences: next }),
-      });
+      const res = await sendJson("/api/settings", "POST", { includeReferences: next });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch (err) {
       setIncludeReferences(!next);
@@ -613,11 +440,7 @@ export default function App() {
     const next = !botPaused;
     setBotPaused(next);
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ botPaused: next }),
-      });
+      const res = await sendJson("/api/settings", "POST", { botPaused: next });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch (err) {
       setBotPaused(!next);
@@ -630,11 +453,7 @@ export default function App() {
   const saveGuardrails = async (next: GuardrailFlags): Promise<boolean> => {
     setSavingGuardrails(true);
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guardrails: next }),
-      });
+      const res = await sendJson("/api/settings", "POST", { guardrails: next });
       if (res.ok) {
         setGuardrails(next);
         return true;
@@ -651,10 +470,7 @@ export default function App() {
   const saveSettings = async () => {
     setSavingSettings(true);
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const res = await sendJson("/api/settings", "POST", {
           systemInstruction,
           provider,
           proModel,
@@ -668,8 +484,7 @@ export default function App() {
           includeReferences,
           guardrails,
           tomesSessionsPath,
-        }),
-      });
+        });
       if (res.ok) {
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);
@@ -840,6 +655,14 @@ export default function App() {
 
         {view === "settings" && (
           <SettingsPanel
+            vaultChooser={
+              <VaultChooser
+                status={vaultStatus}
+                refreshStatus={fetchVaultStatus}
+                onSourceChanged={() => void fetchKnowledge()}
+              />
+            }
+            claudeCode={<ClaudeCodeCard onChange={() => void fetchProviders()} />}
             keyVault={
               <KeyVaultPanel
                 keys={keys}
@@ -895,35 +718,7 @@ export default function App() {
           />
         )}
 
-        {view === "help" && (
-          <div className="space-y-4">
-            {/* Documentation lives under one roof: the docs browser, the
-                beginner's guide, the FAQ and About are pages of Help, not
-                top-level destinations. */}
-            <div className="flex bg-black/40 p-1 rounded-xl border border-white/10 overflow-x-auto w-fit max-w-full">
-              {(
-                [
-                  ["docs", "Documentation"],
-                  ["beginner", "Beginner's Guide"],
-                  ["faq", "FAQ"],
-                  ["about", "About"],
-                ] as Array<[HelpPage, string]>
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  onClick={() => setHelpPage(id)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${helpPage === id ? "bg-gold-500 text-ink-950" : "text-white/40 hover:text-white/60"}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {helpPage === "docs" && <DocsViewer />}
-            {helpPage === "beginner" && <BeginnerGuidePage />}
-            {helpPage === "faq" && <FaqPage />}
-            {helpPage === "about" && <AboutPage />}
-          </div>
-        )}
+        {view === "help" && <HelpView page={helpPage} onPage={setHelpPage} />}
       </main>
 
       {/* Buy Me a Coffee floating button */}

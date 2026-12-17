@@ -12,6 +12,7 @@
 import { useEffect, useState } from "react";
 import { Hammer, Loader2, TriangleAlert } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { sendJson } from "../../lib/api";
 
 interface Target {
   loreDir: string;
@@ -70,11 +71,7 @@ export function ForgeVaultCard({ onForged }: { onForged?: () => void }) {
     setResult(null);
     setProgress({ phase: "reading", done: 0, total: 0 });
     try {
-      const res = await fetch("/api/forge/build", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ includeSessions }),
-      });
+      const res = await sendJson("/api/forge/build", "POST", { includeSessions });
       if (!res.ok || !res.body) throw new Error(`Server returned ${res.status}`);
 
       // Server-sent events, read by hand: the payloads are small and the

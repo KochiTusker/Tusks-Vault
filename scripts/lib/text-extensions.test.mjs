@@ -85,7 +85,7 @@ describe("the two extension lists", () => {
   it("matches extensions case-insensitively", () => {
     expect(isBinaryPath("public/brand.PNG")).toBe(true);
     expect(isBinaryPath("public/brand.png")).toBe(true);
-    expect(isBinaryPath("src/server/forge/schema.ts")).toBe(false);
+    expect(isBinaryPath("server/features/forge/services/schema.ts")).toBe(false);
   });
 
   it("treats an extensionless file as non-binary, so it still gets checked", () => {

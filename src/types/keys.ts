@@ -2,13 +2,17 @@
 // so the KeyVaultPanel component and the App container can share a single
 // definition rather than duplicating type declarations.
 
-// The four connections Vault can actually call. There is no Anthropic or
-// OpenAI slot: those models are reached through OpenRouter — one key, one
-// bill, same models.
-export type LlmProvider = "gemini" | "openrouter" | "ollama" | "claudeCode";
+// The connection, model tier and key tier words are the server's too.
+import type { KeyTier, LlmProvider } from "../../shared/connections";
+export type { KeyTier, LlmProvider, LlmTier } from "../../shared/connections";
 
-export type LlmTier = "pro" | "flash";
-export type KeyTier = "free" | "paid" | "n/a";
+// Display names for the four connections.
+export const PROVIDER_LABEL: Record<LlmProvider, string> = {
+  gemini: "Google Gemini",
+  openrouter: "OpenRouter",
+  claudeCode: "Claude Code (subscription)",
+  ollama: "Ollama (local)",
+};
 
 export interface StoredKey {
   id: string;

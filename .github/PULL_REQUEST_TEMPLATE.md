@@ -22,7 +22,7 @@ For typo / one-line fixes, feel free to delete most of this and just describe th
 ## How I tested this
 
 <!--
-Run `npm run verify` (typecheck, the full vitest suite, and the tree + contracts audits) and say what you added or changed in the tests. Tests live next to the source they cover, as `<name>.test.ts`.
+Run `npm run verify` (typecheck, the full vitest suite, the tree + contracts audits, and the dead-code check) and say what you added or changed in the tests. Tests live next to the source they cover, as `<name>.test.ts`.
 Examples:
 - Ingested a sample PDF, queried `@Tusk who is X?` in Discord, confirmed cited answer.
 - Loaded the dashboard, switched the provider from Claude to Gemini, confirmed no restart needed.

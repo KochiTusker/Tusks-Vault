@@ -49,7 +49,7 @@ const SECTIONS: PageSectionDef[] = [
   {
     id: "integrations",
     title: "Integrations",
-    blurb: "Ollama endpoint and the Tusk's Tomes sessions path.",
+    blurb: "Ollama endpoint, the Obsidian vault and the Tusk's Tomes sessions path.",
     icon: <Cable className="h-4 w-4" />,
   },
   {
@@ -68,17 +68,23 @@ const SECTION_KEYWORDS: Record<string, string> = {
   voice:
     "name bot system prompt instruction retrieval clarification threshold topk similarity prefill " +
     "speculative references citation guardrails temperature",
-  integrations: "ollama url base local llm tomes sessions path integration sibling",
+  integrations: "ollama url base local llm tomes sessions path integration sibling obsidian vault lore source choose change folder notes",
   maintenance: "update updater version dev mode restart git pull",
 };
 
 interface Props {
   // Slots — the existing standalone panels render inside sections.
   keyVault: ReactNode;
+  /** Rendered inside the keys section, after the vault: Claude Code's
+   *  status and its sign-in. */
+  claudeCode?: ReactNode;
   /** Rendered inside the keys section, after the vault — the OpenRouter
    *  catalogue browser. */
   modelBrowser?: ReactNode;
   personasPanel: ReactNode;
+  /** Rendered first in the integrations section: choose or change the
+   *  Obsidian vault without going through the Lore tab. */
+  vaultChooser?: ReactNode;
   // Voice & retrieval state.
   botName: string;
   setBotName: (v: string) => void;
@@ -129,6 +135,7 @@ export function SettingsPanel(props: Props) {
     keys: (
       <>
         {props.keyVault}
+        {props.claudeCode}
         {props.modelBrowser}
       </>
     ),
@@ -413,6 +420,8 @@ function VoiceSection(props: Props) {
 
 function IntegrationsSection(props: Props) {
   return (
+    <>
+    {props.vaultChooser && <div className="mb-4">{props.vaultChooser}</div>}
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="flex flex-col gap-1">
         <label className="text-[10px] text-white/40 uppercase tracking-widest font-bold ml-1">Ollama Base URL</label>
@@ -436,5 +445,6 @@ function IntegrationsSection(props: Props) {
         <p className="text-[10px] text-white/30 ml-1">Leave empty to auto-detect adjacent installations.</p>
       </div>
     </div>
+    </>
   );
 }

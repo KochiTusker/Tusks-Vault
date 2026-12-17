@@ -102,7 +102,7 @@ the exact version.
 ## What Tusk's Vault does
 
 **It is the assistant that has read every word of your campaign — and *only*
-those words.** Drop your lore into a shared `Tusks-Lore/` folder, then ask from
+those words.** Point Vault at your lore folder, then ask from
 wherever you already are: `@`-mention it in Discord, type `/tusk` in Foundry's
 chat bar, or use the dashboard.
 
@@ -159,12 +159,41 @@ this project dies* in the [Comparison](docs/about/comparison.md).
 
 ---
 
-## Prerequisites
+## Recommended: install with Docker
+
+Docker is now the recommended way to install Tusk's Vault: one image, the same
+on every computer. The install without Docker (below) stays available.
+
+You install **Docker Desktop** (Windows, macOS) or **Docker Engine with
+Compose** (Linux). That is all. No graphics card is needed.
+
+You do **not** install Node.js, because the image brings its own (24.24.0, the long-term-support line), and
+the embedding model (MiniLM) is already inside it. You do not need Git either
+if you download the ZIP. Claude Code comes with Docker too: the first time you
+press **Sign in to Claude Code** in Settings, Vault downloads it into your own
+Docker volume, so it can stay up to date and your login is never stored in the
+image.
+
+On Windows or a Mac, open the `docker` folder and double-click
+`Start-Vault.bat` (Windows) or `Start Vault.command` (Mac). The first build
+takes a few minutes, then Vault opens in your browser. On Linux, run
+`./docker/vault.sh start`, or from the repository folder:
+
+```sh
+docker compose up -d --build
+```
+
+Then open <http://localhost:3000>. [Install with Docker, step by step](docs/getting-started/docker.md)
+walks through it, and [Running it in a container](docs/getting-started/installation.md)
+is the full reference. If something goes wrong, **Settings** has a Diagnostics
+bundle that works in the container and holds what is needed to find the problem.
+
+## Prerequisites (without Docker)
 
 - **Node.js 20 or newer** — [download from nodejs.org](https://nodejs.org/). The LTS build is fine.
 - **Git** — [download from git-scm.com](https://git-scm.com/). Required for the in-app updater.
 
-You **don't** need Python, Docker, a database, admin rights, or a paid LLM key.
+You **don't** need Python, a database, admin rights, or a paid LLM key.
 
 > [!WARNING]
 > **Supported today: 64-bit Windows 10 / 11.** That is the platform this is
@@ -178,7 +207,7 @@ You **don't** need Python, Docker, a database, admin rights, or a paid LLM key.
 > you try one — that's how these move to supported. Details:
 > [Platform support](docs/troubleshooting/known-issues.md).
 
-## Quick start
+## Quick start (without Docker)
 
 **Mac / Linux**
 
@@ -276,8 +305,8 @@ presets, or author your own from a template or a description.
 | "`@Tusk` who is Vellichor the Pale?" | "Write me a recap of Session 17" | "Keep chronicles where both can find them" |
 | [github.com/KochiTusker/Tusks-Vault](https://github.com/KochiTusker/Tusks-Vault) | [github.com/KochiTusker/Tusks-Tomes](https://github.com/KochiTusker/Tusks-Tomes) | A folder, not a repo |
 
-Drop them side-by-side on disk and they find each other automatically: Tomes
-writes chronicles into `Tusks-Lore/`, Vault answers questions about them. Each
+Choose the lore folder once in Tomes and Vault follows it: Tomes
+writes chronicles into that folder, Vault answers questions about them. Each
 works perfectly on its own.
 
 > [!TIP]
@@ -297,7 +326,7 @@ also published, with search-friendly pages and an index, at
 
 | Getting started | Using it | Reference |
 |---|---|---|
-| [Setup walkthrough](docs/getting-started/installation.md) | [Use cases](docs/about/use-cases.md) | [Architecture](docs/about/how-its-built.md) |
+| [Setup walkthrough](docs/getting-started/installation.md) · [Docker](docs/getting-started/docker.md) | [Use cases](docs/about/use-cases.md) | [Architecture](docs/about/how-its-built.md) |
 | [LLM providers](docs/getting-started/choosing-a-provider.md) | [Foundry VTT](docs/surfaces/foundry-vtt.md) | [Privacy](docs/security/privacy.md) |
 | [Obsidian vault as a source](docs/lore/obsidian-vault.md) | [Tomes pairing](docs/lore/tusks-tomes.md) | [Security](SECURITY.md) |
 | [FAQ](docs/troubleshooting/faq.md) | [Comparison to alternatives](docs/about/comparison.md) | [Dependencies](docs/about/dependencies.md) |

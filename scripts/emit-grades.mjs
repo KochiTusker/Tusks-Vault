@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "site", "grades.json");
 
-const { bundledGrades } = await import("../src/server/llm/grades-feed.ts");
+const { bundledGrades } = await import("../server/features/model-catalogue/services/grades-feed.ts");
 const feed = bundledGrades();
 
 const models = new Set([...Object.keys(feed.accuracy), ...Object.keys(feed.maturity)]);

@@ -1,0 +1,17 @@
+#!/bin/sh
+# post-commit hook. Canonical source: scripts/hooks/post-commit; installed into
+# .git/hooks by `node scripts/install-hooks.mjs` alongside pre-push.
+#
+# Hands off to scripts/auto-push.mjs, the opt-in auto-push to the dev
+# repository. It does nothing unless this clone has run
+# `git config tusks.autoPush true`, and returns at once: any push happens in
+# the background, as an ordinary push that the pre-push stage still checks.
+#
+# Never fails the commit: the commit has already been made, and a hook that
+# errors here would only print noise after it.
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+script="$repo_root/scripts/auto-push.mjs"
+[ -f "$script" ] || exit 0
+node "$script" || true
+exit 0

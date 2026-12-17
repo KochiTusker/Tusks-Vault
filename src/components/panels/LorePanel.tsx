@@ -15,13 +15,13 @@ import {
   CheckCircle2,
   AlertCircle,
   Info,
-  Plus,
   ExternalLink,
   Search,
   FolderOpen,
   ChevronRight,
 } from "lucide-react";
 import { FlameLoader } from "../FlameLoader";
+import { sendJson } from "../../lib/api";
 import { CardCorners } from "../TtrpgIcons";
 
 export interface KnowledgeFile {
@@ -34,13 +34,11 @@ export interface KnowledgeFile {
 }
 
 export interface TusksLoreProbe {
-  resolution: "env" | "settings" | "sibling" | "fallback";
+  resolution: "env" | "settings" | "tomes" | "fallback";
   isExternal: boolean;
   loreRoot: string;
   loreRootExists: boolean;
   knowledgeDir: string;
-  defaultSibling: string;
-  defaultSiblingExists: boolean;
 }
 
 export interface TomesProbe {
@@ -105,8 +103,8 @@ export function LorePanel({
   const indexedCount = knowledgeFiles.filter(f => f.indexed !== false).length;
   const skippedCount = knowledgeFiles.length - indexedCount;
   const [uploading, setUploading] = useState(false);
-  const [tusksLoreCreating, setTusksLoreCreating] = useState(false);
-  const [tusksLoreCreateResult, setTusksLoreCreateResult] = useState<string | null>(null);
+  const [loreChoosing, setLoreChoosing] = useState(false);
+  const [loreChoiceResult, setLoreChoiceResult] = useState<string | null>(null);
   const [tomesSyncing, setTomesSyncing] = useState(false);
   const [tomesSyncSummary, setTomesSyncSummary] = useState<string | null>(null);
   const [fileQuery, setFileQuery] = useState("");
@@ -142,28 +140,82 @@ export function LorePanel({
     }
   };
 
-  const createTusksLore = async () => {
-    setTusksLoreCreating(true);
-    setTusksLoreCreateResult(null);
+  /** Save the lore folder Vault reads (settings.loreFolderPath), or with ""
+   *  go back to following the folder chosen in Tusk's Tomes. Resolution runs
+   *  once at boot, so either takes effect on the next restart. */
+  const saveLoreFolder = async (folder: string) => {
+    const res = await sendJson("/api/settings", "POST", { loreFolderPath: folder });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setLoreChoiceResult(data.error ?? "Could not save the lore folder.");
+      return;
+    }
+    setLoreChoiceResult(
+      folder
+        ? `Saved ${folder}. Restart Tusk's Vault to read it.`
+        : "Saved. Restart Tusk's Vault to read the folder chosen in Tusk's Tomes."
+    );
+  };
+
+  const chooseLoreFolder = async () => {
+    setLoreChoosing(true);
+    setLoreChoiceResult(null);
     try {
-      const res = await fetch("/api/integrations/tusks-lore/create", { method: "POST" });
-      const data = await res.json();
-      if (res.ok) {
-        setTusksLoreCreateResult(
-          data.created
-            ? `Created ${data.loreRoot}. Restart Tusk's Vault for it to become the active lore folder.`
-            : `Folder already existed at ${data.loreRoot}. Restart to make it active.`
+      const res = await sendJson("/api/obsidian/pick-folder", "POST", { purpose: "lore" });
+      const data = (await res.json()) as { ok: boolean; path?: string; reason?: string; detail?: string };
+      if (data.ok && data.path) await saveLoreFolder(data.path);
+      else if (data.reason !== "cancelled") {
+        setLoreChoiceResult(
+          data.detail ??
+            "No folder window here. Choose the lore folder in Tusk's Tomes, or set the folder this install mounts."
         );
-        await refetchTusksLore();
-      } else {
-        setTusksLoreCreateResult(data.error || "Could not create folder.");
       }
     } catch (err) {
-      setTusksLoreCreateResult("Network error: " + (err as Error).message);
+      setLoreChoiceResult("Network error: " + (err as Error).message);
     } finally {
-      setTusksLoreCreating(false);
+      setLoreChoosing(false);
     }
   };
+
+  const followTomes = async () => {
+    setLoreChoosing(true);
+    setLoreChoiceResult(null);
+    try {
+      await saveLoreFolder("");
+    } catch (err) {
+      setLoreChoiceResult("Network error: " + (err as Error).message);
+    } finally {
+      setLoreChoosing(false);
+    }
+  };
+
+  const loreFolderControls = (
+    <>
+      <div className="flex items-center gap-3 flex-wrap mt-3">
+        <button
+          onClick={chooseLoreFolder}
+          disabled={loreChoosing}
+          className="flex items-center gap-2 px-4 py-2 bg-gold-500 hover:bg-gold-400 disabled:opacity-40 text-ink-950 rounded-lg text-xs font-bold transition-all"
+        >
+          {loreChoosing ? <FlameLoader size={12} /> : <FolderOpen size={12} />}
+          Choose folder…
+        </button>
+        {tusksLore?.resolution === "settings" && (
+          <button
+            onClick={followTomes}
+            disabled={loreChoosing}
+            className="text-xs underline text-gold-300 hover:text-gold-200 disabled:opacity-40"
+          >
+            Follow Tusk's Tomes' folder
+          </button>
+        )}
+        <button onClick={() => void refetchTusksLore()} className="text-xs underline text-gold-300 hover:text-gold-200">
+          Re-check folder
+        </button>
+      </div>
+      {loreChoiceResult && <p className="mt-2 text-gold-300/90 font-serif italic">{loreChoiceResult}</p>}
+    </>
+  );
 
   const syncTomes = async () => {
     setTomesSyncing(true);
@@ -216,7 +268,7 @@ export function LorePanel({
               setLastScannedAt(new Date());
             }}
             className="flex items-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/10 text-parchment-100/80 hover:text-parchment-100 rounded-lg text-sm font-semibold transition-all border border-white/10"
-            title="Re-scan the Tusks-Lore folder, re-probe the resolved path, and re-count clarifications. The bot itself re-reads on every message — this catches the DASHBOARD up to disk."
+            title="Re-scan the lore folder, re-probe the resolved path, and re-count clarifications. The bot itself re-reads on every message — this catches the DASHBOARD up to disk."
           >
             <RefreshCw size={14} /> Refresh
           </button>
@@ -305,22 +357,23 @@ export function LorePanel({
         file. PDFs are parsed for text only — images inside PDFs aren't read yet (see roadmap).
       </p>
 
-      {/* Tusks-Lore folder card */}
+      {/* Lore folder card */}
       <div className="mb-6 bg-gradient-to-br from-gold-500/[0.08] via-ink-800/40 to-verdigris-400/[0.06] border border-gold-400/30 rounded-2xl p-5 parchment">
         <div className="flex items-start gap-4 mb-3">
           <div className="text-3xl">📚</div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-display text-lg text-gold-200 mb-0.5">Tusks-Lore folder</h4>
+            <h4 className="font-display text-lg text-gold-200 mb-0.5">Lore folder</h4>
             <p className="text-xs text-parchment-100/60 font-serif italic leading-relaxed">
-              Your campaign documents live in a shared <code className="font-mono">Tusks-Lore/</code> folder next to
-              Tusks-Vault. Lore survives clean reinstalls; Tomes writes session chronicles into{" "}
-              <code className="font-mono">Tusks-Lore/Sessions/&lt;campaign&gt;/</code>.
+              Your campaign documents live in a lore folder you pick, with any name (a Google Drive folder
+              works). Tusk's Tomes saves session chronicles into its{" "}
+              <code className="font-mono">Sessions/&lt;campaign&gt;/</code>, and Vault reads the folder chosen in
+              Tomes unless you choose one here.
             </p>
           </div>
         </div>
 
         {!tusksLore ? (
-          <div className="text-xs text-white/40 italic">Checking Tusks-Lore folder…</div>
+          <div className="text-xs text-white/40 italic">Checking the lore folder…</div>
         ) : tusksLore.isExternal ? (
           <div className="text-xs text-parchment-100/70 leading-relaxed">
             <CheckCircle2 size={12} className="inline text-green-400 mr-1" />
@@ -343,36 +396,19 @@ export function LorePanel({
                 </div>
               </>
             )}
-            <button onClick={() => void refetchTusksLore()} className="underline text-gold-300 hover:text-gold-200 mt-2">
-              Re-check folder
-            </button>
+            {loreFolderControls}
           </div>
         ) : (
           <div className="text-xs text-parchment-100/70 leading-relaxed">
             <span className="inline-flex items-center gap-1 text-gold-300/80">
               <AlertCircle size={12} /> Currently using the repo-local <code className="font-mono">Lore/</code> folder.
             </span>
-            <div className="mt-2 mb-3 text-parchment-100/55">
-              Recommended: create a shared <code className="font-mono">Tusks-Lore/</code> folder next to this repo (
-              {tusksLore.defaultSibling}) so your lore is independent of Vault's code. Existing files in{" "}
-              <code className="font-mono">Lore/</code> will be migrated automatically on the next restart.
+            <div className="mt-2 text-parchment-100/55">
+              No lore folder chosen. Choose the folder Tusk's Tomes saves into (in Tomes, or here), so your lore
+              is independent of Vault's code. Existing files in <code className="font-mono">Lore/</code> are moved
+              into it on the next restart.
             </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <button
-                onClick={createTusksLore}
-                disabled={tusksLoreCreating}
-                className="flex items-center gap-2 px-4 py-2 bg-gold-500 hover:bg-gold-400 disabled:opacity-40 text-ink-950 rounded-lg text-xs font-bold transition-all"
-              >
-                {tusksLoreCreating ? <FlameLoader size={12} /> : <Plus size={12} />}
-                {tusksLore.defaultSiblingExists ? "Adopt existing Tusks-Lore" : "Create Tusks-Lore folder"}
-              </button>
-              <button onClick={() => void refetchTusksLore()} className="text-xs underline text-gold-300 hover:text-gold-200">
-                Re-check
-              </button>
-            </div>
-            {tusksLoreCreateResult && (
-              <p className="mt-2 text-gold-300/90 font-serif italic">{tusksLoreCreateResult}</p>
-            )}
+            {loreFolderControls}
           </div>
         )}
       </div>

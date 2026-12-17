@@ -13,12 +13,13 @@ const read = f => readFileSync(path.join(ROOT, f), "utf-8");
 describe("verify parity", () => {
   const pkg = JSON.parse(read("package.json"));
 
-  it("`verify` runs typecheck, tests, the dev-mode tree audit and the contracts audit", () => {
+  it("`verify` runs typecheck, tests, the dev-mode tree audit, the contracts audit and the dead-code check", () => {
     const verify = pkg.scripts.verify;
     expect(verify).toContain("npm run lint");
     expect(verify).toContain("npm test");
     expect(verify).toContain("audit-current-tree.mjs --dev-mode");
     expect(verify).toContain("audit-security-contracts.mjs");
+    expect(verify).toContain("npm run deadcode");
   });
 
   it("the canonical pre-push hook calls `npm run verify`, not its own command list", () => {
@@ -67,5 +68,10 @@ describe("verify parity", () => {
     expect(ci).toContain("windows-latest");
     expect(ci).toContain("ubuntu-latest");
     expect(ci).toMatch(/fail-fast:\s*false/);
+    // Windows runs on every push to main and on demand; a pull request
+    // runs Linux only, to stay inside the free plan's minutes.
+    expect(ci).toMatch(/^  workflow_dispatch:/m);
+    expect(ci).toMatch(/timeout-minutes:\s*30/);
+    expect(ci).toMatch(/github\.event_name == 'pull_request' && fromJSON\('\["ubuntu-latest"\]'\) \|\| fromJSON\('\["ubuntu-latest", "windows-latest"\]'\)/);
   });
 });

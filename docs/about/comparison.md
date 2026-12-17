@@ -125,14 +125,14 @@ Every claim made for Vault above is backed by code that exists in this repo:
 
 | Claim | Where it's enforced |
 |---|---|
-| **Local-first** | Default bind is `127.0.0.1` — see [`host-origin-guard.ts`](../../src/server/util/host-origin-guard.ts), which refuses requests whose `Host` is not a loopback literal. |
-| **Source-grounded** | Canonical seven-rule block in [`prompt/system.ts → CANONICAL_RULES_BLOCK`](../../src/server/prompt/system.ts) is force-appended whenever the chosen system prompt doesn't already contain it — citation discipline is structurally guaranteed, not configurable away. |
-| **Off-corpus refusal** | Rule 3 requires the bot to emit the canonical refusal phrase verbatim; the lore-gap detector picks it up via [`LORE_GAP_TRIGGER_FRAGMENT`](../../src/server/prompt/system.ts) and routes the question to the dashboard's Lore Gaps tab. |
-| **Discord-native** | Bot client in [`src/server/discord/`](../../src/server/discord), message handling in [`src/server/surfaces/discord.ts`](../../src/server/surfaces/discord.ts). |
-| **Three ask surfaces, one pipeline** | `SurfaceId` is `discord \| foundry \| mcp` ([`chat/types.ts`](../../src/server/chat/types.ts)); all three call the same [`chat/ask.ts`](../../src/server/chat/ask.ts), so persona, corpus and citation discipline are identical wherever the question came from. |
-| **Encrypted keys** | AES-256-GCM, machine-bound, in the platform config dir — see [`keys/crypto.ts`](../../src/server/keys/crypto.ts). Never plaintext on disk. |
+| **Local-first** | Default bind is `127.0.0.1` — see [`host-origin-guard.ts`](../../server/platform/host-origin-guard.ts), which refuses requests whose `Host` is not a loopback literal. |
+| **Source-grounded** | Canonical seven-rule block in [`server/features/prompt-text/services/system.ts → CANONICAL_RULES_BLOCK`](../../server/features/prompt-text/services/system.ts) is force-appended whenever the chosen system prompt doesn't already contain it — citation discipline is structurally guaranteed, not configurable away. |
+| **Off-corpus refusal** | Rule 3 requires the bot to emit the canonical refusal phrase verbatim; the lore-gap detector picks it up via [`LORE_GAP_TRIGGER_FRAGMENT`](../../server/features/prompt-text/services/system.ts) and routes the question to the dashboard's Lore Gaps tab. |
+| **Discord-native** | Bot client in [`server/features/discord/services/`](../../server/features/discord/services), message handling in [`server/features/discord/services/surface.ts`](../../server/features/discord/services/surface.ts). |
+| **Three ask surfaces, one pipeline** | `SurfaceId` is `discord \| foundry \| mcp` ([`server/features/answer/services/types.ts`](../../server/features/answer/services/types.ts)); all three call the same [`server/features/answer/services/ask.ts`](../../server/features/answer/services/ask.ts), so persona, corpus and citation discipline are identical wherever the question came from. |
+| **Encrypted keys** | AES-256-GCM, machine-bound, in the platform config dir — see [`server/features/providers/services/keys/crypto.ts`](../../server/features/providers/services/keys/crypto.ts). Never plaintext on disk. |
 | **MIT open-source** | [LICENSE](../../LICENSE). |
-| **One outbound network call per answer** | The LLM adapter — [`openrouter.ts`](../../src/server/llm/openrouter.ts) or [`gemini.ts`](../../src/server/llm/gemini.ts), Ollama over loopback, or a local Claude Code process that talks to Anthropic on your behalf. Discord adds its gateway connection when that surface is on; Foundry and MCP add none. No telemetry, no analytics, no phone-home. |
+| **One outbound network call per answer** | The LLM adapter — [`openrouter.ts`](../../server/features/providers/services/openrouter.ts) or [`gemini.ts`](../../server/features/providers/services/gemini.ts), Ollama over loopback, or a local Claude Code process that talks to Anthropic on your behalf. Discord adds its gateway connection when that surface is on; Foundry and MCP add none. No telemetry, no analytics, no phone-home. |
 | **Nothing to install inside the app** | Local models and personas are ordinary features, not modules. There is no plugin system to learn and nothing to enable. |
 
 Lite's half is not in this repository — the module is its own codebase, and the
@@ -153,7 +153,7 @@ and it is the fair question to put to a project maintained by one person.
 
 **Your source material is untouched.** Vault reads the folder you pointed it
 at. It does not convert your documents, import them into a database, or move
-them — there is no database, and `Tusks-Lore/` after a year of use contains
+them — there is no database, and your lore folder after a year of use contains
 the same files you put there. Delete Vault and the folder is exactly what it
 was.
 
@@ -271,7 +271,7 @@ NotebookLM and running Vault at the table.
 - World Anvil is for *building* worlds and *presenting* them. Vault is for *querying* them at the table. Complementary, not competitive.
 - World Anvil is a wiki, not a question-answering system. Mid-session lookups still mean searching and clicking through articles by hand.
 - The free tier is a real, usable worldbuilding tier — you can write and publish articles on it. Presentation, privacy and organisational features are what the paid tiers add.
-- You can export World Anvil articles and drop them into `Tusks-Lore/` — they come out as Markdown or HTML, both of which Vault's loader ingests (see `INGESTIBLE_EXTENSIONS` in [`loader.ts`](../../src/server/knowledge/loader.ts)).
+- You can export World Anvil articles and drop them into your lore folder — they come out as Markdown or HTML, both of which Vault's loader ingests (see `INGESTIBLE_EXTENSIONS` in [`loader.ts`](../../server/features/lore/services/loader.ts)).
 
 **Pick World Anvil if** you want a beautiful public-facing wiki for your setting.
 **Pick Vault if** you want to query an already-written setting from inside Discord during play.
@@ -293,7 +293,7 @@ NotebookLM and running Vault at the table.
 **What it's great at:** open-source campaign management with entities, relationships, calendars, journals. Self-host option exists. Generous free tier.
 
 **Where Vault fits a different niche:**
-- Kanka is a structured CRM-for-campaigns. Great if you want forms and fields. Vault is unstructured — drop any document in `Tusks-Lore/` and the bot reads it.
+- Kanka is a structured CRM-for-campaigns. Great if you want forms and fields. Vault is unstructured — drop any document in your lore folder and the bot reads it.
 - No AI retrieval, no Discord-native answer flow.
 - Players have to open another tab to use Kanka. Vault is right where they already are.
 
@@ -308,7 +308,7 @@ NotebookLM and running Vault at the table.
 - Obsidian is for *you, the DM*, at your desk. Vault is for *everyone in your Discord*, during play.
 - AI plugins for Obsidian vary widely in quality, citation behaviour, and refusal handling. Vault is purpose-built around "never invent campaign lore" with a Lore Gaps log when it doesn't know.
 - No Discord integration in Obsidian.
-- You can use both: keep your Obsidian vault as your DM workspace, then symlink or export the relevant notes into `Tusks-Lore/` for player-facing answers.
+- You can use both: keep your Obsidian vault as your DM workspace, then symlink or export the relevant notes into your lore folder for player-facing answers.
 
 **Pick Obsidian if** you want a personal markdown brain.
 **Pick Vault if** you want a player-facing campaign brain.
@@ -318,7 +318,7 @@ NotebookLM and running Vault at the table.
 **What it's great at:** general-purpose AI conversation. Huge capabilities. Free tiers exist. Both have a Projects feature that keeps uploaded files attached across chats, so "no memory of your campaign" is no longer a fair charge.
 
 **Where Vault fits a different niche:**
-- **Ungrounded, they will invent your campaign.** Asked "who is Ser Alric Vane?" with nothing attached, both will confidently produce a Ser Alric Vane. Vault is built not to: the canonical seven-rule block is appended to every prompt whatever persona is active ([`prompt/system.ts`](../../src/server/prompt/system.ts)), and an unanswerable question returns the refusal phrase, which Vault logs as a lore gap for you to fill. No prompt makes a model incapable of slipping — the difference is that here a slip breaks a stated rule, and leaves a citation you can go and check.
+- **Ungrounded, they will invent your campaign.** Asked "who is Ser Alric Vane?" with nothing attached, both will confidently produce a Ser Alric Vane. Vault is built not to: the canonical seven-rule block is appended to every prompt whatever persona is active ([`server/features/prompt-text/services/system.ts`](../../server/features/prompt-text/services/system.ts)), and an unanswerable question returns the refusal phrase, which Vault logs as a lore gap for you to fill. No prompt makes a model incapable of slipping — the difference is that here a slip breaks a stated rule, and leaves a citation you can go and check.
 - Attaching files to a Project is a manual upload you keep re-doing as the campaign grows. Vault reads a folder or an Obsidian vault in place, re-walked on every question, so a note you edited two minutes ago is already current.
 - Neither reaches your table. There is no Discord bot and nothing that answers in Foundry's chat bar.
 - Whatever you attach lives on OpenAI's or Anthropic's servers. With Vault your documents stay on disk; only the question and the matched snippets travel to the provider you picked — or nothing leaves at all on Ollama.

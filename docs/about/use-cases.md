@@ -25,7 +25,7 @@
 
 ### 📜 Worldbuilders
 
-- **Stress-test new lore against existing canon** — drop a draft document into `Tusks-Lore/`, ask the bot about it. Inconsistencies surface as contradictions because every claim is cited.
+- **Stress-test new lore against existing canon** — drop a draft document into your lore folder, ask the bot about it. Inconsistencies surface as contradictions because every claim is cited.
 - **Find what you forgot you wrote** — a 200-page worldbuilding bible becomes searchable for the first time.
 
 ### 🎮 Streamers + actual-play creators
@@ -67,18 +67,18 @@ persona, the corpus and the citations are identical whichever you use.
 
 ### 1. Drop-in lore reference
 
-1. Drag a session journal into your lore folder — the sibling `Tusks-Lore/` next to the Vault repo, or `<repo>/Lore/` if you have not made one.
+1. Drag a session journal into your lore folder — the one you picked, or `<repo>/Lore/` if you have not picked one.
 2. Ask `@Tusk` about it in Discord.
 3. Done.
 
-The bot walks `Tusks-Lore/` recursively on every query, so updates are instant — no rebuild, no reindex. Sub-folders are fine; the file's relative path becomes its citation marker.
+The bot walks your lore folder recursively on every query, so updates are instant — no rebuild, no reindex. Sub-folders are fine; the file's relative path becomes its citation marker.
 
 ### 2. Resolving a lore gap
 
 1. Someone asks something the bot doesn't know. Bot replies: *"I am unsure about this detail. I have recorded this as a lore gap for the DM to clarify."*
 2. The DM opens the dashboard → **Home** → the campaign card's **Lore Gaps** tab.
 3. Type the canonical answer.
-4. The clarification is embedded locally (via MiniLM on CPU) and stored as `clarifications.json` + `clarifications.embeddings.json` **inside your `Tusks-Lore/` folder** — so it follows your campaign and survives a clean reinstall of the app.
+4. The clarification is embedded locally (via MiniLM on CPU) and stored as `clarifications.json` + `clarifications.embeddings.json` **inside your lore folder** — so it follows your campaign and survives a clean reinstall of the app.
 5. The next time anyone asks anything semantically similar — even if they phrase it differently — the answer surfaces automatically. You only teach Tusk a fact once.
 
 A clarification outranks the knowledge base when the two disagree (rule 4 of the canonical rules block), which is what makes this the way to correct the archive rather than editing a document.
@@ -91,7 +91,7 @@ The full **[Tusk's Tomes](../lore/tusks-tomes.md)** + Vault workflow:
 2. **Record** the audio (Craig multitrack, OBS, phone — whatever you have).
 3. **Transcribe** with Tomes' optional Audio Transcription module (offline Whisper), or paste in a transcript you produced yourself.
 4. **Chronicle** via Tomes' six-phase LLM pipeline — produces a polished narrative chronicle.
-5. **Save it into the shared folder.** On the finished chronicle in Tomes, *Save full .docx* writes it to `Tusks-Lore/Sessions/<campaign>/`. One click, and nothing to import on the Vault side.
+5. **Save it into the shared folder.** On the finished chronicle in Tomes, *Save full .docx* writes it to `Sessions/<campaign>/` in the lore folder. One click, and nothing to import on the Vault side.
 6. **Query.** From that moment on, "what happened in session 5?" cites the chronicle Tomes produced that morning — no rebuild, no reindex.
 
 Each step is independent — you can do steps 3-5 by hand without Tomes and the rest still works.

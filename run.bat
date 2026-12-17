@@ -154,7 +154,7 @@ echo  [.] Starting Tusk's Vault. Close this window or press Ctrl+C to stop.
 echo.
 
 REM Restart loop: the server exits with code 42 when the in-app updater asks
-REM for a graceful restart (see src/server/util/updater.ts -> scheduleRestart).
+REM for a graceful restart (see server/features/maintenance/services/updater.ts -> scheduleRestart).
 REM We catch that specifically, re-verify dependencies in case the update
 REM changed package-lock.json, and relaunch. Any other exit code falls through
 REM to the existing error-handling block.

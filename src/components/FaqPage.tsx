@@ -146,7 +146,7 @@ export function FaqPage() {
         title="What document formats can I upload as lore?"
       >
         <p className="mb-3">
-          Drop them on the <strong>Lore</strong> tab or copy them into the <Code>Tusks-Lore/</Code> folder. Supported out of the box:
+          Drop them on the <strong>Lore</strong> tab or copy them into your lore folder. Supported out of the box:
         </p>
         <ul className="list-disc list-inside space-y-1 ml-2">
           <li><strong>PDF</strong> — text is extracted; images inside PDFs aren't parsed yet (roadmap).</li>
@@ -227,7 +227,7 @@ export function FaqPage() {
           <li><Code>node_modules/</Code> — created by <Code>npm install</Code></li>
           <li><Code>models/</Code> — local embedding model cache, downloaded on first server boot</li>
           <li><Code>.port-runtime</Code>, <Code>run.log</Code> — runtime-only</li>
-          <li>Anything in <Code>Tusks-Lore/</Code>, or dropped into <Code>Lore/</Code> beyond the README — gitignored either way</li>
+          <li>Anything in your lore folder, or dropped into <Code>Lore/</Code> beyond the README — gitignored either way</li>
         </ul>
         <p className="mt-3">
           So when you clone, you get everything you need to <strong>run</strong> the app, and nothing of mine. The first launch creates the missing pieces with empty/default state automatically — no manual file creation needed.
@@ -373,7 +373,7 @@ export function FaqPage() {
       >
         <p className="mb-3">Everything lives in this folder on your machine. The files are all gitignored — they never get pushed.</p>
         <ul className="list-disc list-inside space-y-1 ml-2">
-          <li><Code>Tusks-Lore/</Code> — your campaign documents. It sits beside the app folder rather than inside it, so a clean reinstall cannot take your lore with it.</li>
+          <li>Your lore folder — your campaign documents, in the folder you picked (any folder, any name). It sits outside the app folder, so a clean reinstall cannot take your lore with it.</li>
           <li><Code>keys.enc</Code> + <Code>keys.salt</Code>, in the app's per-user config directory — your API keys, encrypted (AES-256-GCM) and tied to this machine. Masked in the UI, and never returned unmasked.</li>
           <li><Code>.env.local</Code> — your Discord bot token + App ID, optional env-style provider keys.</li>
           <li><Code>clarifications.json</Code> + <Code>clarifications.embeddings.json</Code> — DM clarifications + their semantic vectors.</li>

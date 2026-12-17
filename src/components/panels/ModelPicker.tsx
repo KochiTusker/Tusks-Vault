@@ -21,6 +21,7 @@ import { Check, ChevronDown, ChevronRight, Loader2, Search, X } from "lucide-rea
 import { cn } from "../../lib/utils";
 import type { AvailableModel } from "./ActiveProviderPanel";
 import { costTooltip, formatContext, formatRatePerM, vendorTooltip } from "../../lib/model-cost";
+import { sendJson } from "../../lib/api";
 
 type Tier = "free" | "cheaper" | "comparable" | "premium" | "unknown";
 
@@ -191,11 +192,7 @@ export function ModelPicker({ value, availableModels, onPick, loading }: Props) 
     setSaving(true);
     const next = [...new Set([...optedIn, id])];
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ openRouterDataSharingOptIn: next }),
-      });
+      const res = await sendJson("/api/settings", "POST", { openRouterDataSharingOptIn: next });
       if (!res.ok) throw new Error(String(res.status));
       setOptedIn(next);
       commit(id);

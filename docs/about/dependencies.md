@@ -14,10 +14,10 @@ These are required for Vault to run at all.
 
 | Package | Version | Purpose |
 |---|---|---|
-| `@google/genai` | `^1.29.0` | Gemini provider adapter ([`src/server/llm/gemini.ts`](../../src/server/llm/gemini.ts)) |
-| `openai` | `^6.38.0` | OpenRouter speaks the OpenAI wire format, so its adapter uses this SDK ([`src/server/llm/openrouter.ts`](../../src/server/llm/openrouter.ts)). Claude and GPT models are reached through it. |
-| `discord.js` | `^14.25.1` | Discord bot client ([`src/server/discord/`](../../src/server/discord)) |
-| `@huggingface/transformers` | `^4.2.0` | Local MiniLM embeddings on CPU ([`src/server/embeddings/`](../../src/server/embeddings)) |
+| `@google/genai` | `^1.29.0` | Gemini provider adapter ([`server/features/providers/services/gemini.ts`](../../server/features/providers/services/gemini.ts)) |
+| `openai` | `^6.38.0` | OpenRouter speaks the OpenAI wire format, so its adapter uses this SDK ([`server/features/providers/services/openrouter.ts`](../../server/features/providers/services/openrouter.ts)). Claude and GPT models are reached through it. |
+| `discord.js` | `^14.25.1` | Discord bot client ([`server/features/discord/services/`](../../server/features/discord/services)) |
+| `@huggingface/transformers` | `^4.2.0` | Local MiniLM embeddings on CPU ([`server/platform/embeddings/`](../../server/platform/embeddings)) |
 | `express` | `^4.21.2` | HTTP server framework |
 | `vite` | `^6.2.0` | Build tool + dev server (also used as Express middleware in dev) |
 | `@vitejs/plugin-react` | `^5.0.4` | Vite plugin for React JSX/TSX |
@@ -47,8 +47,8 @@ These are required for Vault to run at all.
 
 | Connection | Extra dependencies pulled in | Why |
 |---|---|---|
-| 🦙 **Ollama** | None | A raw `fetch` to `http://localhost:11434` — no SDK required. See [`src/server/llm/ollama.ts`](../../src/server/llm/ollama.ts). |
-| 🌐 **OpenRouter** | None | Wire-compatible with the OpenAI API, so it uses the `openai` SDK already in the base table — the one dependency, shared. See [`src/server/llm/openrouter.ts`](../../src/server/llm/openrouter.ts). |
+| 🦙 **Ollama** | None | A raw `fetch` to `http://localhost:11434` — no SDK required. See [`server/features/providers/services/ollama.ts`](../../server/features/providers/services/ollama.ts). |
+| 🌐 **OpenRouter** | None | Wire-compatible with the OpenAI API, so it uses the `openai` SDK already in the base table — the one dependency, shared. See [`server/features/providers/services/openrouter.ts`](../../server/features/providers/services/openrouter.ts). |
 | 🖥 **Claude Code** | None | A child process running the CLI you already installed. |
 | 🎭 **Personas** | None | Reuses the existing LLM adapter (via the active provider) for the AI-generate feature. Stores user personas in a plain JSON file via the base `fs` module. |
 | 🎲 **Foundry VTT / MCP** | None | The bridge is hand-rolled JSON-RPC over Express — no MCP SDK. Three tools and one transport is less code than wiring a framework in. See [Foundry contract](../tooling/foundry-contract.md). |
@@ -66,7 +66,9 @@ A new provider that needs a package should declare it in this table and add it t
 |---|---|---|
 | `@types/express` | `^4.17.21` | Type definitions for Express |
 | `@types/node` | `^22.14.0` | Type definitions for Node |
-| `autoprefixer` | `^10.4.21` | PostCSS plugin for vendor prefixes |
+| `jsdom` | `26.1.0` | A browser document in Node, for the dashboard screen test (`src/__golden__/`) |
+| `jszip` | `^3.10.2` | Builds Word files for the lore-read test (the same copy the Word reader uses through mammoth) |
+| `knip` | `6.45.1` | `npm run deadcode`: reports files, exports and dependencies nothing uses (maintainer tooling) |
 | `rehype-stringify` | `^10.0.1` | Markdown → HTML, for the docs-site builder (maintainer tooling, not shipped) |
 | `remark-parse` | `^11.0.0` | Markdown parser for the same builder |
 | `remark-rehype` | `^11.1.2` | Bridges the markdown AST to the HTML AST for the same builder |
@@ -74,8 +76,7 @@ A new provider that needs a package should declare it in this table and add it t
 | `tsx` | `^4.21.0` | TypeScript runner — `npm start` is `tsx server.ts` |
 | `typescript` | `~5.8.2` | TypeScript compiler (`npm run lint` = `tsc --noEmit`) |
 | `unified` | `^11.0.5` | The pipeline the three remark/rehype plugins above plug into |
-| `vite` | `^6.2.0` | Build tool (also listed in runtime — npm handles the dedup) |
-| `vitest` | `^4.1.6` | Test runner. `npm test` covers `src/server/**/*.test.ts` (path resolution, key store, prompt assembly, the Obsidian reader's read-only guard, atomic writes, security middleware, the MCP bridge and its Foundry wire contract), `src/lib/**/*.test.ts`, and `scripts/**/*.test.mjs`. `fileParallelism` is off so files run sequentially. |
+| `vitest` | `^4.1.6` | Test runner. `npm test` covers `server/**/*.test.ts` (path resolution, key store, prompt assembly, the Obsidian reader's read-only guard, atomic writes, security middleware, the MCP bridge and its Foundry wire contract), `src/lib/**/*.test.ts`, and `scripts/**/*.test.mjs`. `fileParallelism` is off so files run sequentially. |
 
 </div>
 </details>
@@ -90,7 +91,7 @@ Vault is **LLM-agnostic by design** (see [How it's built](how-its-built.md)), an
 
 What is left is `@google/genai` and `openai`. Gemini keeps a direct slot deliberately: it is meaningfully cheaper called directly than through the aggregator. `openai` stays because OpenRouter *is* the OpenAI wire format — that dependency is not drift, it is the OpenRouter client.
 
-Note that both are ordinary top-level imports, not lazy ones: [`registry.ts`](../../src/server/llm/registry.ts) imports every adapter statically, so both SDKs load at boot regardless of which provider you have selected. That is the deliberate trade — see the note on lazy-loading in the connections table above. Adding a fifth provider is one new file in [`src/server/llm/`](../../src/server/llm) implementing the `LlmAdapter` interface, plus a registry entry.
+Note that both are ordinary top-level imports, not lazy ones: [`registry.ts`](../../server/features/providers/services/registry.ts) imports every adapter statically, so both SDKs load at boot regardless of which provider you have selected. That is the deliberate trade — see the note on lazy-loading in the connections table above. Adding a fifth provider is one new file in [`server/features/providers/services/`](../../server/features/providers/services) implementing the `LlmAdapter` interface, plus a registry entry.
 
 ### Why MiniLM via `@huggingface/transformers`?
 
@@ -114,14 +115,14 @@ neither has a per-parse timeout or size cap today — see
 
 The data model is **small files per concern**, split by what should survive what.
 
-Campaign state lives inside the resolved `Tusks-Lore/` folder, so it survives a clean reinstall of the app:
+Campaign state lives inside the resolved lore folder, so it survives a clean reinstall of the app:
 
 - `clarifications.json` + `clarifications.embeddings.json` — corrections + vectors.
 - `lore_gaps.json` — unanswered questions.
 
 Per-install state lives in the platform config directory — per-machine, rebuildable, and deliberately *not* following a campaign folder around:
 
-- `keys.enc` + `keys.salt` — your keys, encrypted (AES-256-GCM; the key is scrypt-derived from a stable machine identity). [`keys/crypto.ts`](../../src/server/keys/crypto.ts) is honest about what this is: obfuscation with authenticated encryption, not high-grade cryptography — anything running as you on this machine can derive the key. What it defeats is the realistic threat, a backup client or a support bundle hoovering up a file literally named `api-keys.json`.
+- `keys.enc` + `keys.salt` — your keys, encrypted (AES-256-GCM; the key is scrypt-derived from a stable machine identity). [`server/features/providers/services/keys/crypto.ts`](../../server/features/providers/services/keys/crypto.ts) is honest about what this is: obfuscation with authenticated encryption, not high-grade cryptography — anything running as you on this machine can derive the key. What it defeats is the realistic threat, a backup client or a support bundle hoovering up a file literally named `api-keys.json`.
 - `personas.user.json` — your own personas.
 - The OpenRouter model-catalogue cache, the model-availability cache, and the per-vault AI vault map.
 - `mcp-clients.json` — paired MCP clients, tokens stored only as SHA-256 hashes.
@@ -132,7 +133,7 @@ For a single-user local-first tool with hundreds (not millions) of records, JSON
 
 ### Why Vite as Express middleware in dev?
 
-Vault runs **one HTTP server**, not two. Vite is registered as Express middleware in development mode (see [`src/server/index.ts`](../../src/server/index.ts)), so the React dashboard and the bot's HTTP API share the same socket. That means:
+Vault runs **one HTTP server**, not two. Vite is registered as Express middleware in development mode (see [`server/index.ts`](../../server/index.ts)), so the React dashboard and the bot's HTTP API share the same socket. That means:
 
 - No "Vite is on 5173, server is on 3000, why don't they talk to each other" confusion.
 - One port to bind, one port to fall back from.
@@ -188,7 +189,7 @@ Choices we explicitly avoided, with reasons:
 - **No telemetry / analytics SDK.** Local-first means no phone-home.
 - **No vector-database client** (Pinecone / Weaviate / Chroma). Embeddings live in a 384-dim Float32Array on disk; we don't need a service.
 - **No auth library** (yet). The dashboard is loopback-only by default. A one-time setup token is on the roadmap for users who need LAN exposure.
-- **No state management library** (Redux / Zustand). The dashboard is small enough that `useState` + lifted state + a custom hook or two (`usePersonas`) is fine.
+- **No state management library** (Redux / Zustand). The dashboard is small enough that `useState` + lifted state + a few custom hooks (`src/hooks/`) is fine.
 - **No CSS-in-JS runtime.** Tailwind classes handle 100% of the styling.
 - **No PostgreSQL / SQLite / Redis.** See "Why no database" above.
 - **No Python sidecar.** Embeddings run via `@huggingface/transformers` in pure JS. A future feature might want one — offline speech-to-text, say — but it would be optional and never required to run Vault.

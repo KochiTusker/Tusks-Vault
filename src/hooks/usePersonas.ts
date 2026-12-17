@@ -1,4 +1,5 @@
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
+import { sendJson } from "../lib/api";
 
 // Shape returned by GET /api/personas. `builtin: true` flags presets that
 // ship in code on the server; user-authored personas have `builtin: false`
@@ -91,11 +92,7 @@ export function usePersonas(): UsePersonasApi {
   const setActiveOnServer = useCallback(async (id: string) => {
     setBusy(id);
     try {
-      const res = await fetch("/api/personas/active", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-      });
+      const res = await sendJson("/api/personas/active", "PATCH", { id });
       if (res.ok) {
         setActivePersonaId(id);
       }
@@ -184,11 +181,7 @@ export function usePersonas(): UsePersonasApi {
     setGenerating(true);
     setGenError(null);
     try {
-      const res = await fetch("/api/personas/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: genPrompt }),
-      });
+      const res = await sendJson("/api/personas/generate", "POST", { prompt: genPrompt });
       const data = await res.json();
       if (!res.ok) {
         setGenError(data.error || "Could not generate a persona.");

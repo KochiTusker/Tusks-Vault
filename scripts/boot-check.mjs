@@ -23,11 +23,12 @@
 //
 // The exception, stated because a half-true isolation claim is worse than
 // none: `settings.json` is resolved from `process.cwd()`, and the child runs
-// with cwd = repo root, so a LOCAL run reads (and, because getSettings()
-// persists on read, rewrites) the developer's real settings.json. It is not
-// destructive and there is no such file in CI, but it does mean a local run
-// inherits whatever lore source is configured. Redirecting it needs an env
-// override in config/settings.ts, which does not exist yet.
+// with cwd = repo root, so a LOCAL run reads the developer's real
+// settings.json (and writes it back if a read fills in missing fields). It is
+// not destructive and there is no such file in CI, but it does mean a local
+// run inherits whatever lore source is configured. Redirecting it would take
+// TUSKS_VAULT_SETTINGS_PATH (server/platform/paths.ts), which this script
+// does not set.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -99,7 +100,7 @@ delete env.DISCORD_TOKEN;
 // tsx is invoked through node directly rather than via `npm run start`.
 // Node 22+ refuses to spawn a .cmd shim without shell:true (it throws EINVAL),
 // and reaching for a shell here to run a fixed command would be the one place
-// in this repo that does it for no reason. See src/server/util/win-spawn.ts for
+// in this repo that does it for no reason. See server/platform/win-spawn.ts for
 // the case where a shell genuinely is unavoidable.
 const tsx = path.join(ROOT, "node_modules", "tsx", "dist", "cli.mjs");
 if (!fs.existsSync(tsx)) {

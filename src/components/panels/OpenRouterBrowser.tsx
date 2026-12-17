@@ -19,6 +19,7 @@ import { InfoHint } from "../ui/InfoHint";
 import { cn } from "../../lib/utils";
 import { costTooltip } from "../../lib/model-cost";
 import { ModelFitPicker, type ContextInfo } from "./ModelFitPicker";
+import type { Grade } from "../../../shared/model-grades";
 
 interface ModelRow {
   id: string;
@@ -37,7 +38,7 @@ interface ModelRow {
   grades?: ModelGrades;
 }
 
-/** Mirrors src/server/llm/model-grades.ts. Three axes measuring different
+/** Mirrors server/features/model-catalogue/services/model-grades.ts. Three axes measuring different
  *  things, averaged — cost, whether answers can be trusted, and whether the
  *  model will narrate a grim setting instead of bowdlerising it. */
 interface ModelGrades {
@@ -49,7 +50,6 @@ interface ModelGrades {
   contextTooSmall?: boolean;
 }
 
-type Grade = "A+" | "A" | "B" | "C" | "C-" | "D" | "D-" | "F";
 
 /** Green through red. A letter with no colour is a letter people have to
  *  read; a coloured one is one they can scan. */

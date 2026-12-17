@@ -1,6 +1,6 @@
 // Guardrails — collapsed summary card + configuration modal. Defaults are
 // all-off so the bot recounts source material faithfully on a fresh
-// install. Mapping across providers (documented in prompt/system.ts):
+// install. Mapping across providers (documented in server/features/prompt-text/services/system.ts):
 // Gemini honours the toggles via API safetySettings; Claude/OpenAI receive
 // an appended system-prompt nudge because their APIs don't expose
 // per-category safety knobs. Extracted verbatim from App.tsx; the modal

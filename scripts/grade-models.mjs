@@ -32,10 +32,10 @@ const CORPUS = path.join(HERE, "grading", "corpus");
 process.env.TUSKS_VAULT_LORE_PATH = CORPUS;
 
 const { CASES, gradeCase, summarise } = await import("./grading/grade.mjs");
-const { assemblePromptParts, buildSystemInstruction } = await import("../src/server/prompt/assemble.ts");
-const { DEFAULT_SYSTEM_INSTRUCTION } = await import("../src/server/prompt/system.ts");
-const { getAdapter } = await import("../src/server/llm/registry.ts");
-const { getSettings } = await import("../src/server/config/settings.ts");
+const { assemblePromptParts, buildSystemInstruction } = await import("../server/features/answer/services/compose.ts");
+const { DEFAULT_SYSTEM_INSTRUCTION } = await import("../server/features/prompt-text/services/system.ts");
+const { getAdapter } = await import("../server/features/providers/services/registry.ts");
+const { getSettings } = await import("../server/features/settings/services/settings.ts");
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(`--${name}`);

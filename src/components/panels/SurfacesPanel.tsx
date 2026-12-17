@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, Dices, Link2, MessageSquare, Plug, ShieldAlert, Trash2, X } from "lucide-react";
+import { sendJson } from "../../lib/api";
 
 type SurfaceId = "discord" | "foundry" | "mcp";
 
@@ -112,11 +113,7 @@ export function SurfacesPanel() {
     // Optimistic, then reconciled against what the server says it persisted.
     setSurfaces(prev => (prev ? { ...prev, [id]: { ...prev[id], ...patch } } : prev));
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ surfaces: { [id]: patch } }),
-      });
+      const res = await sendJson("/api/settings", "POST", { surfaces: { [id]: patch } });
       const data = await res.json();
       if (data?.settings?.surfaces) setSurfaces(data.settings.surfaces);
     } finally {
@@ -128,11 +125,7 @@ export function SurfacesPanel() {
     if (!pending) return;
     setBusy(true);
     try {
-      await fetch(`/api/mcp/pair/${action}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId: pending.requestId }),
-      });
+      await sendJson(`/api/mcp/pair/${action}`, "POST", { requestId: pending.requestId });
       setPending(null);
       await loadClients();
     } finally {

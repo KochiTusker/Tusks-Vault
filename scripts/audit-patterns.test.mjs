@@ -94,7 +94,14 @@ describe("Discord pattern", () => {
   });
   it("does not match a filename with two dots", () => {
     expect(matches("Discord", "package-lock.json")).toBe(false);
-    expect(matches("Discord", "src/server/util/log-capture.ts")).toBe(false);
+    expect(matches("Discord", "server/features/maintenance/services/log-capture.ts")).toBe(false);
+  });
+  it("stays linear on a long run with no dot, and still finds a token at its end", () => {
+    const run = "A".repeat(200_000);
+    const t = Date.now();
+    expect(matches("Discord", run)).toBe(false);
+    expect(Date.now() - t).toBeLessThan(1000);
+    expect(matches("Discord", [run, "GxYzAB", "AbCdEfGhIjKlMnOpQrStUvWxYzA"].join("."))).toBe(true);
   });
 });
 
@@ -221,7 +228,7 @@ describe("no false positives on common content", () => {
   const benign = [
     "f47ac10b-58cc-4372-a567-0e02b2c3d479",                      // UUID
     "package-lock.json",                                          // filename with dot
-    "src/server/util/log-capture.ts",                             // file path
+    "server/features/maintenance/services/log-capture.ts",       // file path
     "https://github.com/KochiTusker/Tusks-Vault.git",             // public URL
     "https://example.com/path/to/resource?foo=bar",               // generic URL
     "commit abc1234 — implement updater tag mode",                // git log line

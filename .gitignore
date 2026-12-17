@@ -27,10 +27,11 @@ coverage/
 /.diagnose/
 
 # Runtime state (per-install; never commit). All root-anchored so nested
-# directories in src/ with similar names (e.g. src/server/knowledge,
-# src/server/lore-gaps) are NOT collaterally ignored. Earlier versions
-# of this file used `knowledge/` without the leading slash, which
-# silently excluded src/server/knowledge from git for several commits.
+# directories with similar names (a source folder called knowledge/ or
+# lore-gaps/) are NOT collaterally ignored. Earlier versions of this
+# file used `knowledge/` without the leading slash, which silently
+# excluded the server's knowledge/ source folder from git for several
+# commits.
 /.port-runtime
 /run.log
 # Browser-automation scratch: page snapshots, console logs and screenshots
@@ -46,7 +47,7 @@ coverage/
 /lore_gaps.json
 /settings.json
 # Quarantined copies of a settings.json that would not parse (see
-# config/settings.ts). They hold the same content as the live file — system
+# server/features/settings/services/settings.ts). They hold the same content as the live file — system
 # prompt, lore paths — so they must be ignored by the same rule.
 /settings.json.corrupt-*
 /models/

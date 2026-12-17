@@ -39,7 +39,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { readPublicExcludes } from "./lib/public-exclude.mjs";
+import { readPublicExcludes, scriptsCallingStrippedPaths } from "./lib/public-exclude.mjs";
 
 const SOURCE_BRANCH_REQUIRED = "main";
 const PUBLIC_REMOTE = "public";
@@ -256,10 +256,7 @@ try {
   // Rewritten in the SCRATCH INDEX only — the working tree is never touched,
   // and the maintainer keeps every script on `origin`.
   const pkg = JSON.parse(git(["cat-file", "-p", "HEAD:package.json"]));
-  const strippedPrefixes = devOnlyPaths.map(p => p.replace(/\/+$/, ""));
-  const deadScripts = Object.keys(pkg.scripts ?? {}).filter(name =>
-    strippedPrefixes.some(prefix => String(pkg.scripts[name]).includes(prefix)),
-  );
+  const deadScripts = scriptsCallingStrippedPaths(pkg.scripts, devOnlyPaths);
   if (deadScripts.length > 0) {
     for (const name of deadScripts) delete pkg.scripts[name];
     const blobSha = git(["hash-object", "-w", "--stdin"], {

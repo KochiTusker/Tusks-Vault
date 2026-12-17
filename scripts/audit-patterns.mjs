@@ -26,7 +26,12 @@ export const PATTERNS = [
   // ─── Chat / messaging ──────────────────────────────────────────────────
   // Discord bot token — base64url.base64url.base64url, conservative on the
   // first segment so we don't redact short identifiers separated by dots.
-  { name: "Discord", re: /[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{27,}/g },
+  // The lookbehind starts a match only where a run of token characters
+  // starts; without it a long run with no dot is re-read from every position
+  // (seconds per 50,000 characters, hours per megabyte). Nothing is lost: the
+  // first segment has no upper bound, so a match inside a run also matches
+  // from the run's start.
+  { name: "Discord", re: /(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{27,}/g },
   // Slack tokens (bot, user, refresh, app, service).
   { name: "Slack", re: /xox[abpsr]-[A-Za-z0-9-]{10,}/g },
 

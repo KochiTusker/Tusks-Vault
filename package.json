@@ -3,7 +3,7 @@
   "description": "Tusk's Vault — a locally-hosted fantasy-scribe AI that grounds D&D lore answers in your campaign documents.",
   "license": "MIT",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.1",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -26,7 +26,7 @@
       "",
       "Revisit when pdf-parse bumps its own pin. Until then removing this",
       "silently drops Windows-on-ARM support, and a canvas security update has to",
-      "be taken by hand. See src/server/util/pdf-text.ts."
+      "be taken by hand. See server/platform/pdf-text.ts."
     ]
   },
   "overrides": {
@@ -38,7 +38,8 @@
     "update": "node scripts/update.mjs",
     "release": "node scripts/release-to-public.mjs",
     "release:dry-run": "node scripts/release-to-public.mjs --dry-run",
-    "verify": "npm run lint && npm test && node scripts/audit-current-tree.mjs --dev-mode && node scripts/audit-security-contracts.mjs",
+    "verify": "npm run lint && npm test && node scripts/audit-current-tree.mjs --dev-mode && node scripts/audit-security-contracts.mjs && npm run deadcode",
+    "deadcode": "node scripts/deadcode.mjs",
     "audit:history": "node scripts/audit-history.mjs",
     "audit:tree": "node scripts/audit-current-tree.mjs",
     "audit:dev": "node scripts/audit-current-tree.mjs --dev-mode",
@@ -58,7 +59,8 @@
     "grade": "tsx scripts/grade-models.mjs",
     "grade:maturity": "tsx scripts/grade-maturity.mjs",
     "grades:emit": "tsx scripts/emit-grades.mjs",
-    "probe:refusal": "tsx scripts/probe-refusal.mjs"
+    "probe:refusal": "tsx scripts/probe-refusal.mjs",
+    "behaviour": "node scripts/behaviour/run.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
@@ -86,7 +88,9 @@
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
-    "autoprefixer": "^10.4.21",
+    "jsdom": "26.1.0",
+    "jszip": "^3.10.2",
+    "knip": "6.45.1",
     "rehype-stringify": "^10.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
@@ -94,7 +98,6 @@
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "unified": "^11.0.5",
-    "vite": "^6.2.0",
     "vitest": "^4.1.6"
   }
 }

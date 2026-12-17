@@ -1,23 +1,38 @@
 import { defineConfig } from "vitest/config";
 
-// Vitest config for the test suite. Coverage is server-side plus the pure
-// helpers under src/lib/; React components remain untested — see
-// docs/troubleshooting/known-issues.md for the wider backlog.
+// Vitest config for the test suite: the server, the shared and src/lib pure
+// helpers, the scripts, and the dashboard as a whole (src/__golden__/, which
+// draws it in jsdom and presses every button). React components have no unit
+// tests of their own.
 //
 // Kept separate from vite.config.ts so test settings don't intermingle with
 // the frontend build.
 export default defineConfig({
   test: {
     environment: "node",
+    // Runs before every test file, and before any application module is
+    // imported. Redirects the lore folder, the config dir and settings.json
+    // into a throwaway sandbox, then ASSERTS the redirect took — so a suite
+    // can never read the operator's real campaign. Removing this line puts
+    // `npm test` back to ingesting whatever vault settings.json names; a
+    // security contract asserts it is still here.
+    setupFiles: ["./vitest.setup.ts"],
     include: [
-      "src/server/**/*.test.ts",
+      "server/**/*.test.ts",
       // Shared pure helpers used by the frontend. No DOM needed, so they run
       // in the same node environment as everything else.
       "src/lib/**/*.test.ts",
+      // The dashboard screens, drawn in jsdom against the API golden's answers.
+      "src/__golden__/**/*.test.tsx",
+      // What the dashboard and the server both load: types and pure logic.
+      "shared/**/*.test.ts",
       // Repo-maintenance scripts are plain .mjs but ship with their own
       // vitest suites so changes to shared script modules are caught by
       // `npm test`.
       "scripts/**/*.test.mjs",
+      // The house-rule tests (feature registry, ownership, boundaries). Dev-only
+      // like the rest of docs/dev/, so a release tree simply has none.
+      "docs/dev/**/*.test.ts",
     ],
     // Keep test runs deterministic — no parallel file execution.
     //

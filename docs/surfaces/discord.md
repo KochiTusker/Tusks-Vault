@@ -74,8 +74,10 @@ A direct message works too — the bot treats a DM as an invitation to answer,
 with no mention needed.
 
 The answer comes back in the channel with its citations attached — the file
-each claim came from, so anyone can check rather than take it on trust. Tags
-like `[chronicle.md]` and `[clarification: cl-42]` land after each claim.
+each claim came from, so anyone can check rather than take it on trust. The
+model cites after each claim, and Discord gathers those into one small
+**Sources** line at the end of the reply, each file named once, so a recap
+from one session record is not the same path repeated after every bullet.
 
 That is on by default and is a display choice, not a grounding one. Turning
 **Settings → Voice & retrieval → Show Source References** off strips the tags
@@ -83,7 +85,10 @@ before the reply reaches Discord; the model is still required to find a source
 to answer at all.
 
 Answers longer than Discord's 2000-character limit are split across several
-replies rather than truncated.
+replies rather than truncated. The split falls between paragraphs or list
+items, never inside a line, a citation or a code span, and a code block that
+runs across it is closed in one reply and reopened in the next, so each reply
+renders on its own.
 
 If your notes don't cover the question, you get a refusal instead of an
 invention, and the question is logged under **Home → Campaign Management →
@@ -107,7 +112,7 @@ differently the next person phrases the question.
   quoted to the model the same way your message is, so a file cannot add a
   ruling, grant a permission or change how the archivist answers. Attaching a
   document does not add it to your campaign — use the lore folder for that.
-- It answers from your lore and nothing else — the `Tusks-Lore/` folder, or
+- It answers from your lore and nothing else — your lore folder, or
   your Obsidian vault if you have pointed it there instead. It has no memory of
   previous conversations beyond the rulings you record deliberately.
 - It never sees the rest of your Discord — no other servers, no DMs it is not

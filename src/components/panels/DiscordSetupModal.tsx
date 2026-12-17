@@ -24,6 +24,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { FlameLoader } from "../FlameLoader";
+import { sendJson } from "../../lib/api";
 
 interface Props {
   open: boolean;
@@ -74,11 +75,7 @@ export function DiscordSetupModal({
       void (async () => {
         setVerifying(true);
         try {
-          const res = await fetch("/api/discord/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token: value }),
-          });
+          const res = await sendJson("/api/discord/verify", "POST", { token: value });
           setVerdict((await res.json()) as Verdict);
         } catch (err) {
           setVerdict({ ok: false, error: (err as Error).message });
@@ -97,11 +94,7 @@ export function DiscordSetupModal({
     setSaving(true);
     setSaveError(null);
     try {
-      const res = await fetch("/api/discord", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: newToken.trim() }),
-      });
+      const res = await sendJson("/api/discord", "POST", { token: newToken.trim() });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setSaveError(data.error ?? "Could not save the token.");

@@ -54,7 +54,7 @@ it.
 directory, key derived by scrypt from a machine identity. Masked in every
 response.
 
-→ *Honest framing, and `keys/crypto.ts` says the same:* this is obfuscation with
+→ *Honest framing, and `server/features/providers/services/keys/crypto.ts` says the same:* this is obfuscation with
 authenticated encryption, not high-grade cryptography. The salt sits beside the
 ciphertext, and anything running as you can derive the key. What it defeats is a
 backup client or support bundle scooping up a readable key file — a likelier
@@ -101,8 +101,9 @@ misses is the updater, which goes out through `git`.
 | Model browser, ≤ once a day | `kochitusker.github.io/…/grades.json` | Nothing — a static file, no key, no query string, no identifier |
 | Once, first boot | Hugging Face | Downloads MiniLM (~25 MB), then cached forever |
 | When you update | GitHub, via `git fetch` / `pull --ff-only` | The same traffic a manual `git pull` makes |
+| When you press **Check** in the Docker version | `raw.githubusercontent.com`, one read of the public `package.json` | A plain GET; nothing about you or your lore. Nothing is checked until you press it |
 | Every dashboard load | `fonts.googleapis.com` / `gstatic.com` | Your IP, User-Agent, referring page |
-| **Never** | Ollama | Loopback-only, enforced by the SSRF guard in `routes/settings.ts` |
+| **Never** | Ollama | Loopback-only, enforced by the SSRF guard in `server/features/settings/routes/settings.ts` |
 
 Two of those deserve a note.
 
@@ -132,7 +133,7 @@ Source code, setup scripts, the launcher, and configuration **templates only**. 
 - Installer, setup + launcher scripts (`install-tusks-vault.bat` / `.sh`, `setup.bat`, `setup.sh`, `run.bat`, `run.sh`) and the uninstaller (`uninstall.bat`, `uninstall.ps1`, `uninstall.sh`)
 - The updater script (`scripts/update.mjs`)
 - `.env.example` — env-var template, no values
-- `Lore/README.md` — placeholder README explaining the lore folder (the actual documents go in a sibling `Tusks-Lore/` directory; see [How it's built](../about/how-its-built.md#-the-shared-tusks-lore-folder) for details)
+- `Lore/README.md` — placeholder README explaining the lore folder (the actual documents go in the lore folder you pick; see [How it's built](../about/how-its-built.md#-the-shared-lore-folder) for details)
 - Standard files (license, README, docs, package files, tsconfig, etc.)
 
 Verify the count yourself with `git ls-files | wc -l`; it moves with every release, so treat the figure as an order of magnitude rather than a checksum.
@@ -154,11 +155,11 @@ These files appear during use and never get pushed. They land in three places �
 | `.diagnose/latest.md` | Automatically when a Discord reply errors; on demand via `POST /api/diagnostics/bundle` | Settings, lore-resolution state, git position and a scrubbed log tail. Keys appear only as 6-character SHA-256 fingerprints and lore *content* never appears — but it is written to be pasted into a chat window, so read it before you paste it. |
 | `run.log` | Each `run.bat` invocation (optional) | A copy of the launcher's terminal output. |
 
-**In your lore folder** — the sibling `Tusks-Lore/` if you have one, otherwise `<repo>/Lore/` — so campaign state survives a clean reinstall:
+**In your lore folder** — the folder you picked if you have one, otherwise `<repo>/Lore/` — so campaign state survives a clean reinstall:
 
 | File / folder | When it's created | What it holds |
 |---|---|---|
-| the folder itself | First "Create Tusks-Lore folder" click in the dashboard (or first dashboard upload, for the repo-local fallback) | Your campaign documents (PDFs, DOCX, MD, …), Tomes' `tusks-lore.json` metadata, Tomes-written session chronicles under `Sessions/<campaign>/`. |
+| the folder itself | When you first choose a folder in the dashboard or Tomes (or first dashboard upload, for the repo-local fallback) | Your campaign documents (PDFs, DOCX, MD, …), Tomes' `tusks-lore.json` metadata, Tomes-written session chronicles under `Sessions/<campaign>/`. |
 | `clarifications.json` | When you record your first clarification | DM clarifications. |
 | `clarifications.embeddings.json` | When the first clarification is embedded | Base64-encoded 384-dim vectors for semantic matching. |
 | `lore_gaps.json` | When the bot first hits an off-corpus question | Questions the bot couldn't answer. |
@@ -225,7 +226,7 @@ The short version, for a GM deciding whether to install:
 | MCP / Foundry bearer tokens | `mcp-clients.json` in the per-user config dir | SHA-256 hash only — the token itself is handed to the client once at pairing and never stored | Never sent by Vault. The paired client presents it back on each request |
 | GitHub PAT (maintainer dev-mode updates only) | Nowhere — memory only, wiped on restart | — | Only to `api.github.com`, to verify the token reaches the private dev repo |
 | MiniLM model weights | `models/` | HuggingFace cache | Downloaded once from huggingface.co, then offline forever |
-| Your campaign documents | `Tusks-Lore/<files>` (or `<repo>/Lore/<files>`) | Whatever you dropped in — PDF, DOCX, MD, etc. | The parsed text goes to the LLM provider you chose for that query. With the folder source that is the whole corpus, every query, up to the 500 K-character cap. The files themselves are never uploaded |
+| Your campaign documents | `<your lore folder>/<files>` (or `<repo>/Lore/<files>`) | Whatever you dropped in — PDF, DOCX, MD, etc. | The parsed text goes to the LLM provider you chose for that query. With the folder source that is the whole corpus, every query, up to the 500 K-character cap. The files themselves are never uploaded |
 | Your clarifications | `clarifications.json` + `.embeddings.json` in the lore folder | JSON + base64 Float32 | The embeddings never leave this machine — matching runs locally. A clarification that matches a question is quoted into that question's prompt, so it goes to the same provider the answer comes from |
 | Your Obsidian vault | Wherever you keep it — Vault only ever reads it | Your own notes | To your provider, as prompt text: the whole vault while it fits the prompt budget, and above that the map's digest plus the notes a question selects. The vault is opened read-only, enforced by `readonly-guard.test.ts`, which scans the reader's own source for filesystem mutators |
 

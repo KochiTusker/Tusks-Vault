@@ -135,7 +135,7 @@ function ruleExclusionStep() {
 // when its param is a registry key rather than a path component.
 function ruleSafeSlug() {
   for (const file of trackedFiles()) {
-    if (!/^src\/server\/routes\/[^/]+\.ts$/.test(file)) continue;
+    if (!/^server\/(?:platform\/routes|features\/[^/]+\/routes)\/[^/]+\.ts$/.test(file) && file !== "server/features/mcp-bridge/services/server.ts") continue;
     const src = read(file);
     if (!src.includes("req.params")) continue;
     if (!/path\.join|readFile|writeFile|unlink|readdir/.test(src)) continue;
@@ -158,7 +158,7 @@ function ruleSafeSlug() {
 // call across lines does not read as "the middleware was deleted". A contract
 // that fails on formatting trains people to edit the contract.
 function ruleMiddlewareOrder() {
-  const file = "src/server/index.ts";
+  const file = "server/index.ts";
   const src = read(file);
   const at = name => {
     const m = new RegExp("app\\.use\\(\\s*" + name + "\\(").exec(src);
@@ -194,7 +194,7 @@ const ALLOWED_CROSS_ORIGIN_PATHS = new Set([
 ]);
 
 function ruleCrossOriginExemption() {
-  const file = "src/server/index.ts";
+  const file = "server/index.ts";
   const src = read(file);
   const block = /crossOriginPaths\s*:\s*\[([^\]]*)\]/.exec(src);
   if (!block) return; // absent is the safe state — nothing is exempted
@@ -211,18 +211,22 @@ function ruleCrossOriginExemption() {
 
 // ─── R7: secret-holding stores write atomically ────────────────────────────
 //
-// Asserts the write goes through util/atomic-write.ts, NOT merely that a
+// Asserts the write goes through server/platform/atomic-write.ts, NOT merely that a
 // ".tmp" and a "renameSync" appear. The original rule checked exactly that,
 // and passed the code that corrupted settings.json in practice: a FIXED temp
 // filename is atomic against a crash but not against a second process, which
 // truncates the same temp file mid-write. Only the shared helper's unique
 // temp name closes that.
 function ruleAtomicWrites() {
-  for (const file of ["src/server/keys/store.ts", "src/server/config/settings.ts"]) {
+  for (const file of ["server/features/providers/services/keys/store.ts", "server/features/settings/services/settings.ts"]) {
     const src = read(file);
+    if (!src) {
+      report(file, 0, "atomic-write", "a secret-holding store named by this rule is missing; update the list to its new path.");
+      continue;
+    }
     if (!src.includes("writeFileAtomic(")) {
       report(file, 0, "atomic-write",
-        "writes no longer go through util/atomic-write.ts — a concurrent writer can tear the file on disk.");
+        "writes no longer go through server/platform/atomic-write.ts — a concurrent writer can tear the file on disk.");
     }
     if (/\.tmp["`]/.test(src)) {
       report(file, 0, "atomic-write",
@@ -230,18 +234,18 @@ function ruleAtomicWrites() {
     }
   }
   // The helper itself must keep the property the rule above is buying.
-  const helper = read("src/server/util/atomic-write.ts");
+  const helper = read("server/platform/atomic-write.ts");
   if (!/randomBytes/.test(helper)) {
-    report("src/server/util/atomic-write.ts", 0, "atomic-write",
+    report("server/platform/atomic-write.ts", 0, "atomic-write",
       "the temp filename is no longer unique — two processes writing the same target can interleave.");
   }
 }
 
 // ─── R8: env-file writes reject control characters ─────────────────────────
 function ruleEnvFileInjection() {
-  const src = read("src/server/util/env-file.ts");
+  const src = read("server/platform/env-file.ts");
   if (!/\[\\r\\n\\x00\]/.test(src)) {
-    report("src/server/util/env-file.ts", 0, "env-injection-guard",
+    report("server/platform/env-file.ts", 0, "env-injection-guard",
       "the [\\r\\n\\x00] value rejection is gone — a crafted value could inject extra env lines.");
   }
 }
@@ -250,10 +254,10 @@ function ruleEnvFileInjection() {
 // Same shapes, scanned at rest by the audit scripts and at log time by
 // scrub-secrets.ts. Compared by regex SOURCE so drift is caught exactly.
 function ruleScrubberSync() {
-  const scrub = read("src/server/util/scrub-secrets.ts");
+  const scrub = read("server/platform/scrub-secrets.ts");
   for (const { name, re } of PATTERNS) {
     if (!scrub.includes(re.source)) {
-      report("src/server/util/scrub-secrets.ts", 0, "scrubber-drift",
+      report("server/platform/scrub-secrets.ts", 0, "scrubber-drift",
         `the ${name} pattern (${re.source.slice(0, 40)}…) exists in audit-patterns.mjs but not in the runtime scrubber — add it to both or neither.`);
     }
   }
@@ -279,7 +283,7 @@ function ruleShellTrue() {
 }
 
 // ─── R11: .gitignore runtime/secret entries stay root-anchored ─────────────
-// An un-anchored `knowledge/` once silently hid src/server/knowledge from
+// An un-anchored `knowledge/` once silently hid the knowledge/ source folder from
 // git for several commits. Build outputs and globals are conventionally
 // unanchored; everything else must start with `/`.
 const GITIGNORE_UNANCHORED_ALLOW = new Set([
@@ -356,7 +360,7 @@ function ruleNoDiscordInvite() {
 // verified that an EMPTY --allowedTools does NOT deny-all — it was ignored and
 // the canary was read anyway — which is why the gate is a denylist.
 function ruleClaudeCodeSandbox() {
-  const file = "src/server/llm/claude-code-cli.ts";
+  const file = "server/features/providers/services/claude-code-cli.ts";
   const raw = read(file);
   if (!raw) return;
 
@@ -441,10 +445,13 @@ function ruleClaudeCodeSandbox() {
 // chatSafeError; the dashboard keeps the detail; both log the full error to
 // Vault's own console, which is where the GM looks.
 function ruleChatErrorDisclosure() {
-  const CHAT_SURFACES = ["src/server/surfaces/discord.ts", "src/server/mcp/server.ts"];
+  const CHAT_SURFACES = ["server/features/discord/services/surface.ts", "server/features/mcp-bridge/services/server.ts"];
   for (const file of CHAT_SURFACES) {
     const src = read(file);
-    if (!src) continue;
+    if (!src) {
+      report(file, 0, "chat-error-disclosure", "a chat surface named by this rule is missing; update CHAT_SURFACES to its new path.");
+      continue;
+    }
     const lines = src.split("\n");
     lines.forEach((line, i) => {
       if (line.includes("formatAdapterError") && !auditOptOut(lines, i)) {
@@ -455,8 +462,8 @@ function ruleChatErrorDisclosure() {
   }
   // The chat-safe formatter must still exist and be reachable, or the rule
   // above is satisfied by deleting the guard rather than keeping it.
-  if (!read("src/server/llm/registry.ts").includes("export function chatSafeError")) {
-    report("src/server/llm/registry.ts", null, "chat-error-disclosure",
+  if (!read("server/features/providers/services/registry.ts").includes("export function chatSafeError")) {
+    report("server/features/providers/services/registry.ts", null, "chat-error-disclosure",
       "chatSafeError is gone. Chat surfaces have nothing safe to call, so error detail will reach the table again.");
   }
 }

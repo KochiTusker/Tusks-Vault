@@ -10,12 +10,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ForgeVaultCard } from "./ForgeVaultCard";
-import { FolderPicker } from "./FolderPicker";
+import { allowReading, rememberedFolder, sendFolderToVault, type ChosenFolder, type CopyProgress } from "../../lib/browser-folder";
+import { pickVault, type VaultInspection } from "../../lib/vault-picker";
+import { VaultChooserRow } from "./VaultChooser";
 import {
   AlertTriangle,
   BookMarked,
   CheckCircle2,
-  FolderOpen,
   FolderTree,
   Info,
   Map as MapIcon,
@@ -23,23 +24,20 @@ import {
   Trash2,
 } from "lucide-react";
 import { FlameLoader } from "../FlameLoader";
+import { sendJson } from "../../lib/api";
 
-export interface VaultInspection {
-  ok: boolean;
-  error?: string;
-  path?: string;
-  isObsidianVault?: boolean;
-  noteCount?: number;
-  folders?: Array<{ name: string; count: number }>;
-  frontmatterKeys?: string[];
-  notesWithAliases?: number;
-}
+export type { VaultInspection };
 
 export interface VaultStatus {
   loreSource: "folder" | "obsidian";
   useVaultMap: boolean;
   vaultPath: string | null;
   vaultExists: boolean;
+  /** "computer": the server opens this computer's folder window. "browser":
+   *  the browser opens its own, and the notes are sent as a copy. */
+  folderWindow?: "computer" | "browser";
+  /** The folder's name when the vault is a copy read in the browser. */
+  browserCopy?: string | null;
   map: {
     builtAt: string;
     model: string | null;
@@ -68,7 +66,10 @@ interface Props {
 
 export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: Props) {
   const [pathInput, setPathInput] = useState("");
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const [copyProgress, setCopyProgress] = useState<CopyProgress | null>(null);
+  /** The folder this browser remembers, for "Reconnect" after a restart. */
+  const [remembered, setRemembered] = useState<ChosenFolder | null>(null);
   const [inspection, setInspection] = useState<VaultInspection | null>(null);
   const [inspecting, setInspecting] = useState(false);
   const [switching, setSwitching] = useState(false);
@@ -87,9 +88,16 @@ export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: P
     if (prefilledRef.current) return;
     if (status?.vaultPath) {
       prefilledRef.current = true;
-      setPathInput(status.vaultPath);
+      // A browser copy's path is a temporary folder on the server: not one
+      // to show the user or have them edit.
+      if (!status.browserCopy) setPathInput(status.vaultPath);
     }
-  }, [status?.vaultPath]);
+  }, [status?.vaultPath, status?.browserCopy]);
+
+  useEffect(() => {
+    if (status?.browserCopy) void rememberedFolder(status.browserCopy).then(setRemembered);
+    else setRemembered(null);
+  }, [status?.browserCopy]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -100,11 +108,7 @@ export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: P
     setInspecting(true);
     setError(null);
     try {
-      const res = await fetch("/api/obsidian/inspect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path: target }),
-      });
+      const res = await sendJson("/api/obsidian/inspect", "POST", { path: target });
       setInspection((await res.json()) as VaultInspection);
     } catch (err) {
       setError((err as Error).message);
@@ -113,15 +117,99 @@ export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: P
     }
   };
 
+  /** Choose the vault folder in a folder window: this computer's own, opened
+   *  by the server, or the browser's, whose notes are then sent over. The flow
+   *  is the one every "Choose vault…" button runs (src/lib/vault-picker.ts). */
+  const chooseFolder = async () => {
+    setError(null);
+    setChoosing(true);
+    setCopyProgress(null);
+    try {
+      const picked = await pickVault(status?.folderWindow, setCopyProgress);
+      if (!picked) return;
+      if (picked.kind === "path") {
+        setPathInput(picked.path);
+        // Choosing a folder IS the question "is this the right one".
+        await inspect(picked.path);
+      } else {
+        await showCopy(picked.folder, picked.inspection, picked.skipped);
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setChoosing(false);
+      setCopyProgress(null);
+    }
+  };
+
+  const showCopy = async (folder: ChosenFolder, result: VaultInspection, skipped: number) => {
+    setInspection(result);
+    // The box would otherwise still name a folder chosen before, and
+    // "Use this vault" would switch to that one, not to this copy.
+    setPathInput("");
+    if (skipped) {
+      setError(
+        `${skipped} note${skipped === 1 ? " was" : "s were"} left out: too big, past the limit for one vault, or a name that can't be kept.`,
+      );
+    }
+    if ("handle" in folder) setRemembered(folder);
+    // Reconnecting the vault already in use brings it straight back.
+    if (result.ok && result.path === status?.vaultPath) {
+      await refreshStatus();
+      onSourceChanged();
+    }
+  };
+
+  const sendFolder = async (folder: ChosenFolder) => {
+    setChoosing(true);
+    setCopyProgress(null);
+    try {
+      const { inspection: result, skipped } = await sendFolderToVault<VaultInspection>(folder, setCopyProgress);
+      await showCopy(folder, result, skipped);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setChoosing(false);
+      setCopyProgress(null);
+    }
+  };
+
+  const reconnect = async () => {
+    if (!remembered) return void chooseFolder();
+    setError(null);
+    try {
+      if (!(await allowReading(remembered))) {
+        setError("The browser was not allowed to read the folder. Choose it again.");
+        return;
+      }
+    } catch (err) {
+      setError((err as Error).message);
+      return;
+    }
+    await sendFolder(remembered);
+  };
+
+  const forgetCopy = async () => {
+    setError(null);
+    try {
+      const res = await fetch("/api/obsidian/copy", { method: "DELETE" });
+      if (!res.ok) throw new Error(`Could not forget the copy (HTTP ${res.status}).`);
+      setInspection(null);
+      await refreshStatus();
+      onSourceChanged();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+
   const setSource = async (source: "folder" | "obsidian", useVaultMap?: boolean) => {
     setSwitching(true);
     setError(null);
     try {
-      const res = await fetch("/api/obsidian/source", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source, path: pathInput, useVaultMap }),
-      });
+      // The path box, else a folder just sent from the browser (whose path
+      // the box never shows), else the vault already saved.
+      const path = pathInput.trim() || (inspection?.ok ? inspection.path : "") || status?.vaultPath || "";
+      const res = await sendJson("/api/obsidian/source", "POST", { source, path, useVaultMap });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Could not switch source.");
@@ -201,6 +289,12 @@ export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: P
         Vault never writes, renames, or deletes anything inside it.
       </p>
 
+      {/* The vault, where it is and the button that picks or changes it, above
+          the choice it feeds: the first thing to look for here. */}
+      <div className="mb-4">
+        <VaultChooserRow status={status} choosing={choosing} onChoose={() => void chooseFolder()} />
+      </div>
+
       {/* Source choice. Two mutually-exclusive cards rather than a dropdown:
           this is a decision with consequences elsewhere on the page, and it
           should look like one. */}
@@ -216,7 +310,7 @@ export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: P
         >
           <div className="mb-1 flex items-center gap-2 text-sm font-bold">
             <FolderTree size={14} className={!isObsidian ? "text-gold-300" : "text-white/40"} />
-            Tusks-Lore folder
+            Lore folder
             {!isObsidian && (
               <span className="rounded bg-gold-500/25 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-gold-200">
                 active
@@ -231,7 +325,7 @@ export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: P
         <button
           onClick={() => void setSource("obsidian")}
           disabled={switching || !status?.vaultPath}
-          title={status?.vaultPath ? undefined : "Choose a vault below first"}
+          title={status?.vaultPath ? undefined : "Choose a vault first"}
           className={`rounded-xl border p-4 text-left transition-all disabled:opacity-40 ${
             isObsidian
               ? "border-gold-400/40 bg-gold-500/10"
@@ -253,27 +347,66 @@ export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: P
         </button>
       </div>
 
-      {isObsidian && status && !status.vaultExists && (
+      {isObsidian && status && !status.vaultExists && !status.browserCopy && (
         <div className="mb-4 flex items-start gap-2 rounded-md border border-yellow-400/30 bg-yellow-500/[0.06] px-3 py-2 text-xs leading-relaxed text-yellow-100/85">
           <AlertTriangle size={13} className="mt-0.5 flex-shrink-0 text-yellow-300" />
           <span>
-            The configured vault isn't there any more. The bot is answering from the Tusks-Lore
+            The configured vault isn't there any more. The bot is answering from the lore
             folder until it comes back or you pick a different one.
           </span>
         </div>
       )}
 
-      {/* Vault path + inspection.
-          Browsing is the primary path — nobody should have to know, or
-          re-type, an absolute path to point at a folder they can see. The
-          text field stays for pasting one you already have. */}
-      <div className="relative mb-2 flex flex-col gap-2 sm:flex-row">
-        <button
-          onClick={() => setPickerOpen(o => !o)}
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gold-400/40 bg-gold-400/15 px-4 py-2 text-xs font-bold text-gold-300 transition-all hover:bg-gold-400/25"
-        >
-          <FolderOpen size={13} /> Browse…
-        </button>
+      {/* A vault read in the browser lasts while Tusk's Vault runs. After a
+          restart it has to be read again, and this says so with one button. */}
+      {isObsidian && status?.browserCopy && !status.vaultExists && (
+        <div className="mb-4 flex flex-col gap-2 rounded-md border border-yellow-400/30 bg-yellow-500/[0.06] px-3 py-2 text-xs leading-relaxed text-yellow-100/85 sm:flex-row sm:items-center">
+          <AlertTriangle size={13} className="flex-shrink-0 text-yellow-300" />
+          <span className="flex-1">
+            Tusk's Vault no longer holds the notes it read from <strong>{status.browserCopy}</strong>{" "}
+            (they last only while it runs), so the bot is answering from the lore folder.
+            Reconnect to read the vault again.
+          </span>
+          <button
+            onClick={() => void reconnect()}
+            disabled={choosing}
+            className="shrink-0 rounded-lg bg-gold-500 px-3 py-1.5 text-xs font-bold text-ink-950 transition-all hover:bg-gold-400 disabled:opacity-40"
+          >
+            Reconnect
+          </button>
+        </div>
+      )}
+
+      {isObsidian && status?.browserCopy && status.vaultExists && (
+        <div className="mb-4 flex flex-col gap-2 rounded-md border border-white/10 bg-black/20 px-3 py-2 text-xs leading-relaxed text-white/60 sm:flex-row sm:items-center">
+          <Info size={13} className="flex-shrink-0 text-white/40" />
+          <span className="flex-1">
+            Reading <strong className="text-white/80">{status.browserCopy}</strong> from your browser.
+            Tusk's Vault keeps the notes only while it runs; your folder is never changed.
+          </span>
+          <button
+            onClick={() => void reconnect()}
+            disabled={choosing}
+            className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold transition-all hover:bg-white/10 disabled:opacity-40"
+            title="Read the folder again, to pick up notes changed since"
+          >
+            Read again
+          </button>
+          <button
+            onClick={() => void forgetCopy()}
+            disabled={choosing}
+            className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold text-white/30 transition-colors hover:text-red-300 disabled:opacity-40"
+          >
+            Forget now
+          </button>
+        </div>
+      )}
+
+      {/* The folder window (the chooser row above) is the primary way: nobody
+          should have to know, or re-type, a path to a folder they can see.
+          The path box stays for a path you already have, such as the folder
+          a container mounts. */}
+      <div className="mb-2 flex flex-col gap-2 sm:flex-row">
         <input
           value={pathInput}
           onChange={e => setPathInput(e.target.value)}
@@ -290,27 +423,24 @@ export function ObsidianVaultPanel({ status, refreshStatus, onSourceChanged }: P
         >
           {inspecting ? <FlameLoader size={12} /> : <RefreshCw size={12} />} Check
         </button>
-
-        {pickerOpen && (
-          <FolderPicker
-            // Reopen where the user last was rather than at the drive list.
-            startPath={pathInput.trim() || status?.vaultPath || ""}
-            onClose={() => setPickerOpen(false)}
-            onPick={folder => {
-              setPathInput(folder);
-              setPickerOpen(false);
-              // Inspect immediately: picking a folder IS the question "is this
-              // the right one", and making the user click Check as well leaves
-              // it unanswered for no reason.
-              void inspect(folder);
-            }}
-          />
-        )}
       </div>
+      {copyProgress && (
+        <div className="mb-2 flex items-center gap-2 text-[11px] text-white/60">
+          <FlameLoader size={12} />
+          <span>
+            {copyProgress.phase === "reading" ? "Reading notes" : "Sending notes"} — {copyProgress.done} of{" "}
+            {copyProgress.total}
+          </span>
+        </div>
+      )}
       <p className="mb-4 text-[10px] leading-relaxed text-white/30">
-        Browse to the folder your notes live in — vaults are marked. If you would rather paste the
-        path, Obsidian shows it under Settings → About → Override config folder, or right-click the
-        vault name → Reveal in file explorer.
+        {status?.folderWindow === "browser"
+          ? "Your browser reads the folder and sends its notes to Tusk's Vault, which keeps them only " +
+            "while it runs. Paste a path only for a folder Tusk's Vault can see itself, such as one " +
+            "mounted into its container."
+          : "Press Choose vault… above to pick the folder your notes live in. If you would rather paste the path, Obsidian shows " +
+            "it under Settings → About → Override config folder, or right-click the vault name → " +
+            "Reveal in file explorer."}
       </p>
 
       {inspection && !inspection.ok && (

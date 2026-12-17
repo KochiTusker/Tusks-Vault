@@ -1,0 +1,54 @@
+# Tusk's Vault on your own computer, in Docker.
+#
+#   docker compose up -d --build      start (first build takes a few minutes)
+#   docker compose stop               stop (your config and lore stay)
+#
+# Then open http://localhost:3000. Guide: docs/getting-started/installation.md.
+#
+# Folders, set in a .env file beside this one or in your shell (both optional):
+#   LORE_DIR      your lore folder: any folder, any name (the Choose Folders
+#                 launcher sets it). Default ../Tusks-Lore, where older desktop
+#                 installs kept it. Vault writes its campaign notes here.
+#   OBSIDIAN_DIR  an Obsidian vault, mounted READ-ONLY at /srv/Obsidian. Choose
+#                 /srv/Obsidian in Settings to use it. Default: nothing useful.
+#   VAULT_PORT    the port on this computer. Default 3000.
+# Keys (optional, or add them in the dashboard): GEMINI_API_KEY,
+# OPENROUTER_API_KEY, DISCORD_TOKEN.
+#
+# Do not run this and a desktop Vault on the same lore folder at the same time.
+
+services:
+  vault:
+    build: .
+    image: tusks-vault
+    # The key store is locked to the machine's name. A fixed name keeps keys you
+    # add in the dashboard readable after the container is rebuilt.
+    hostname: tusks-vault
+    init: true
+    restart: unless-stopped
+    # Only this computer can reach the port. That is what lets the relay below
+    # treat every request as "from this machine", exactly like the desktop app.
+    # Never change 127.0.0.1 here to 0.0.0.0 (scripts/docker.test.mjs checks).
+    ports:
+      - "127.0.0.1:${VAULT_PORT:-3000}:8080"
+    environment:
+      HOST: 127.0.0.1
+      PORT: "3000"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
+    # Vault listens on loopback inside the container; the relay passes the
+    # published port through to it. See scripts/container-loopback.mjs.
+    command: ["node", "scripts/container-loopback.mjs"]
+    volumes:
+      - tusks-vault-config:/srv/config
+      # Your own Claude Code and its sign-in, downloaded when you sign in
+      # (`docker compose exec -it vault vault-fetch login claude`). Never in
+      # the image, so it outlasts a rebuild.
+      - tusks-vault-home:/srv/home
+      - ${LORE_DIR:-../Tusks-Lore}:/srv/Tusks-Lore
+      - ${OBSIDIAN_DIR:-./Lore}:/srv/Obsidian:ro
+
+volumes:
+  tusks-vault-config:
+  tusks-vault-home:

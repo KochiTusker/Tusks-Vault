@@ -34,7 +34,32 @@ Windows-on-ARM and macOS support are both tracked on the [Roadmap](../../ROADMAP
 
 ---
 
-## ⚡ Quick start (the 3-line version)
+## 🐳 Recommended: Docker
+
+Docker is now the recommended way to install Tusk's Vault. For a plain step-by-step walkthrough, read [Install with Docker, step by step](docker.md). The install without Docker, described from the next section on, stays available as the alternative.
+
+**You install:** Docker Desktop (Windows, macOS) or Docker Engine with Compose (Linux). No graphics card is needed.
+
+**Apple Silicon and ARM Linux:** the same command builds an ARM image. It has been tested under emulation, where its behaviour check matched the desktop Vault's (the one difference was whether Claude Code is signed in); nobody has run it on a real ARM machine yet, so a report from one is welcome.
+
+**You do not install:** Node.js (the image brings its own, 24.24.0) or the embedding model (MiniLM, already inside). Git is only needed if you clone rather than download the ZIP. Claude Code comes with Docker too: the first time you press **Sign in to Claude Code** in Settings, Vault downloads it into your own Docker volume, so it can stay up to date and your login is never stored in the image.
+
+**On Windows or a Mac, double-click.** Start Docker Desktop, open the `docker` folder inside the Vault folder, and double-click **Start-Vault.bat** (Windows) or **Start Vault.command** (Mac). The first build takes a few minutes; Vault then opens in your browser by itself. The other files in that folder do the rest: **Stop**, **Update**, **Choose Folders** (your lore folder and Obsidian vault) and **Login Claude** (Claude Code). If you downloaded the ZIP rather than cloning, your computer may stop the first double-click once:
+
+- **Mac:** if it says the file cannot be opened or "Apple could not verify" it, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** beside the file's name, then double-click it again. (On macOS 14 and earlier, right-clicking it and choosing **Open** also works.)
+- **Windows:** if a blue "Windows protected your PC" box appears, click **More info**, then **Run anyway**.
+
+**On Linux, or if you prefer a terminal,** run `./docker/vault.sh start` (the same commands work: `stop`, `update`, `choose-folders`, `login-claude`), or from the repository folder:
+
+```sh
+docker compose up -d --build
+```
+
+Then open <http://localhost:3000>. The full guide, including keys, Claude Code sign-in, and what to do when something fails, is [Running it in a container](#running-it-in-a-container-recommended) further down. If something goes wrong, the dashboard's Diagnostics bundle (in **Settings**) works in the container.
+
+---
+
+## ⚡ Quick start without Docker (the 3-line version)
 
 If you've used Git and Node before:
 
@@ -59,7 +84,7 @@ If anything above made you pause, expand **🧙 First time on GitHub?** below.
 <summary><h2>📋 Prerequisites</h2></summary>
 <div class="docs-section-body">
 
-You need two things installed on your computer **before** Tusk's Vault will run.
+For the install without Docker, you need two things installed on your computer **before** Tusk's Vault will run. With Docker you need neither.
 
 ### Node.js 20 or newer (required)
 
@@ -82,7 +107,7 @@ You can run Tusk's Vault from a ZIP download without Git, but the **in-app updat
 ### What you do NOT need
 
 - ❌ Python
-- ❌ Docker
+- ❌ Docker (it is the recommended route, but optional)
 - ❌ A database
 - ❌ Admin / root privileges
 - ❌ A paid LLM key (Google Gemini's free tier works fine)
@@ -221,7 +246,7 @@ Vault's launcher also re-runs `npm install` automatically on next launch when `p
 - The updater runs whatever git and npm you already have; it never downloads and executes a script. It inherits the server's user, and the launcher refuses to start as root, so in the normal flow it is never running as root either.
 - Apply must echo back the exact remote SHA the card just showed you, so a tab left open overnight can't apply a different update than the one you read. There is also a five-minute wall-clock ceiling on the whole operation.
 
-Source: [scripts/update.mjs](../../scripts/update.mjs) + [src/server/util/updater.ts](../../src/server/util/updater.ts).
+Source: [scripts/update.mjs](../../scripts/update.mjs) + [server/features/maintenance/services/updater.ts](../../server/features/maintenance/services/updater.ts).
 
 </div>
 </details>
@@ -259,7 +284,7 @@ stay off until you enable them and approve a pairing.
 
 → **[Discord](../surfaces/discord.md)** · **[Foundry VTT](../surfaces/foundry-vtt.md)**
 
-**3 — Your lore.** Drop documents into the `Tusks-Lore/` folder — PDF, DOCX,
+**3 — Your lore.** Choose your lore folder in the dashboard's Lore tab (or choose it once in Tusk's Tomes and Vault follows), then put documents in it — PDF, DOCX,
 Markdown, plain text and more — or point Vault at an Obsidian vault you already
 keep, which it reads strictly read-only.
 
@@ -281,11 +306,97 @@ citation rules survive every one of them.
 Neither needs anything installed inside Vault, and there is nothing to enable. Both appear in the Active Provider picker as soon as Vault can see them.
 
 - **🦙 Ollama** — local inference on your own machine. Install Ollama, `ollama pull` a model, and the picker finds it. Its base URL lives under **Settings → Integrations**, and must be a loopback address.
-- **🤖 Claude Code** — answers through a Claude subscription you already pay for. Install the Claude Code CLI and run `claude login`; Vault never handles the login, it only invokes a binary you have already authenticated.
+- **🤖 Claude Code** — answers through a Claude subscription you already pay for. Install the Claude Code CLI and press **Sign in to Claude Code** in **Settings → API keys** (or run `claude login`); Claude Code keeps the login, and Vault never reads it.
 
 Personas are an ordinary feature too, under **Settings → Personas**: eight presets — the default Chronicler voice plus seven characters — and any you write or generate yourself.
 
 Full guide, including the trade-offs of each: **[Choosing a provider](choosing-a-provider.md)**.
+
+</div>
+</details>
+
+<details class="docs-section">
+<summary><h2>🐳 Running it in a container (recommended)</h2></summary>
+<div class="docs-section-body">
+
+Docker is the recommended way to run Tusk's Vault, and the desktop install above stays available as the alternative. The `Dockerfile` at the root of the repository is also how you run the same Vault somewhere else: a home server, or a cloud machine that starts only when you need it.
+
+The image is built from your checkout and runs the same code the same way as `npm start`. It brings its own Node, at one fixed version, so the Node installed on your computer (if any) makes no difference. The only differences are where state is kept and how the server listens, set as environment variables in the `Dockerfile`:
+
+| Setting | In the image | On a desktop install |
+|---|---|---|
+| `HOST`, `PORT` | `0.0.0.0`, `8080` | `127.0.0.1`, `3000` |
+| `NODE_ENV` | `production` (serves the built dashboard) | unset (dashboard served live) |
+| `TUSKS_VAULT_CONFIG_DIR` | `/srv/config` | your platform's config folder |
+| `TUSKS_VAULT_SETTINGS_PATH` | `/srv/config/settings.json` | `settings.json` in the install folder |
+| Lore folder | `/srv/Tusks-Lore`, the folder you mounted, recorded as your choice on first boot | The folder you picked in the Lore tab or in Tomes |
+
+**On your own computer** (Windows, macOS or Linux with Docker Desktop or Docker Engine), start Docker Desktop (Windows, Mac), then use the launchers in the `docker` folder of the Vault folder. Each one is a short file that runs `vault.ps1` (Windows) or `vault.sh` (Mac, Linux) beside it, and none of them ever deletes your data:
+
+| Windows | Mac | What it does |
+|---|---|---|
+| `Start-Vault.bat` | `Start Vault.command` | Builds and starts Vault, waits until it answers, then opens it in your browser. The first build takes a few minutes. |
+| `Stop-Vault.bat` | `Stop Vault.command` | Stops Vault. Your keys, settings, lore and Claude Code login are kept. |
+| `Update-Vault.bat` | `Update Vault.command` | Gets the newest version. The steps and what it keeps are in [Updating the Docker version](docker.md#updating). |
+| `Choose-Folders.bat` | `Choose Folders.command` | Asks for your lore folder and, if you have one, an Obsidian vault, and saves them in `.env` (every other line there stays as it was). If Vault is running it restarts it to apply them. |
+| `Login-Claude.bat` | `Login Claude.command` | Signs in to Claude Code inside Vault from a terminal. Start Vault first. **Sign in to Claude Code** in Settings does the same without one. |
+
+On Linux, run the same commands from a terminal: `./docker/vault.sh start`, `stop`, `update`, `choose-folders` or `login-claude`. If you would rather type the Docker commands yourself, open a terminal in the Vault folder (on Windows, open the folder in File Explorer, click the address bar, type `cmd` and press Enter; on a Mac, right-click the folder in Finder and choose **Services → New Terminal at Folder**) and type:
+
+```sh
+docker compose up -d --build
+```
+
+Then open <http://localhost:3000>. The first build takes a few minutes; later starts take seconds. `docker compose stop` stops it, and your keys, settings and lore stay where they are. Avoid `docker compose down -v`: it deletes the volumes, including your Claude Code login.
+
+`compose.yaml` sets it up the way the desktop app runs:
+
+- **Lore folder:** `../Tusks-Lore` beside the repository by default. To use the folder you picked, double-click **Choose Folders**, or create a file named `.env` in the repository folder with a line such as `LORE_DIR=D:/Tusks-Lore`. Vault writes its campaign notes (clarifications, lore gaps, logs) there, as on the desktop.
+- **Obsidian vault:** pick it in **Choose Folders**, or add `OBSIDIAN_DIR=D:/Obsidian` to `.env`, then press **Choose vault…** (Lore → Lore source, or Settings → Integrations), or paste `/srv/Obsidian` as the vault path. It is mounted read-only, so nothing in the container can change a note, and Vault reads it in place across restarts. Without the mount, **Choose folder…** reads a vault through your browser instead, for as long as the container runs ([how](../lore/obsidian-vault.md#pointing-vault-at-a-vault)).
+- **Keys:** add them in the dashboard as usual, or put `GEMINI_API_KEY=`, `OPENROUTER_API_KEY=` or `DISCORD_TOKEN=` lines in `.env`. `.env` never enters the image or git.
+- **Port:** `VAULT_PORT=3001` in `.env` if 3000 is taken, for example by a desktop Vault.
+- **Everything in the dashboard works**, personas and the folder window included. The port is open to this computer only, so Vault treats your browser as being on the same machine, exactly as the desktop app does (`scripts/container-loopback.mjs` explains how).
+
+Don't run a desktop Vault and a container on the same lore folder at the same time: both write to it.
+
+**Anywhere else** (a home server, a cloud service), run the image as built. It listens on port 8080:
+
+```sh
+docker build -t tusks-vault .
+docker run --rm -p 127.0.0.1:3000:8080 \
+  -v tusks-vault-config:/srv/config \
+  -v tusks-vault-home:/srv/home \
+  -v /path/to/your/Tusks-Lore:/srv/Tusks-Lore \
+  -e OPENROUTER_API_KEY=... \
+  tusks-vault
+```
+
+Vault has no sign-in, so anyone who can reach its port can use it. Publish the port to this computer only (the `127.0.0.1:` above) or put it on a private network you control, such as a home network or a VPN, and never open it to the internet.
+
+Keep the `tusks-vault-home` volume: it holds Claude Code and its sign-in. Without it Docker makes a nameless volume that `--rm` deletes with the container, so you would sign in again every time.
+
+**Keys and the Discord token** come in as environment variables (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `DISCORD_TOKEN`), from your container platform's secret store. Keys added in the dashboard are locked to the machine's name, so a container needs a fixed hostname (`compose.yaml` sets one) or they will not open after a rebuild. Never copy a desktop `keys.enc` into a container: it is bound to the machine that wrote it and will not open anywhere else. `.dockerignore` keeps `.env.local`, `settings.json`, the key store, the model cache, the test suites and anything in `Lore/` except its README out of the image.
+
+**Settings that name folders** (the lore folder, an Obsidian vault) must name paths that exist inside the container. A `settings.json` copied from Windows still says `D:\...`; point those fields at the mounted folders first.
+
+**What only works from the host itself, outside `compose.yaml`.** Some actions run a program or read a folder on the machine running Vault: editing personas, choosing a lore folder or Obsidian vault, approving a Foundry pairing, the logs and diagnostics, the updater and the Claude Code status check. Vault accepts those only from that machine, and in a container "that machine" is the container, so they refuse requests from your browser outside it. Everything else works: questions from Foundry and other MCP clients, Discord, reading the dashboard. Set up personas, pairings and folders on a desktop install, then bring its config and lore folders across. A Foundry pairing is tied to the web address of the Foundry page, so it carries over only if Foundry is reached at the same address.
+
+**The embedding model** (about 25 MB) is downloaded while the image is built, so a fresh container answers its first question without a download. On a build machine that cannot reach Hugging Face, add `--build-arg PREFETCH_MODELS=0`, and the container fetches it on first use instead.
+
+**Claude Code in the container.** The image never contains Claude Code (Anthropic's terms do not allow shipping it) or anyone's login. You download it into your own storage when you sign in. The simplest way: open **Settings → API keys** and press **Sign in to Claude Code**; Vault downloads the tested version the first time, then shows the sign-in link and a box for the code. Or, with Vault running, double-click **Login-Claude.bat** (Windows) or **Login Claude.command** (Mac), or run `./docker/vault.sh login-claude`. They run this for you:
+
+```sh
+docker compose exec -it vault vault-fetch login claude
+```
+
+This downloads the Claude Code version Vault was tested with from its publisher, then prints a link: open it in your browser, approve, and paste the code back into the terminal. Then choose **Claude Code** in **Settings**. Both the program and your login live in the `tusks-vault-home` volume (`/srv/home` in the container), so they survive a rebuild and are not in the image. `docker compose down -v` deletes that volume, and with it the login.
+
+- `vault-fetch status claude` shows the installed version and whether you are signed in.
+- `vault-fetch newest claude` moves to the publisher's newest version. Vault keeps it there until an update tests a newer one.
+- `vault-fetch tested claude` goes back to the tested version.
+- After updating Vault and rebuilding, the Update launcher does this for you; by hand, `docker compose exec vault vault-fetch refresh` brings the program to the new tested version, if you are signed in. Nothing is downloaded when the container starts.
+
+**Downloaded on sign-in, not in the image:** Claude Code (see above). **Not available in the container:** local model runners such as Ollama.
 
 </div>
 </details>

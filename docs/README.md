@@ -12,6 +12,8 @@ read them offline once Vault is installed.
 
 - **[Installation](getting-started/installation.md)** — clone to first cited
   answer, including what to do when a step stalls.
+- **[Install with Docker](getting-started/docker.md)** — the recommended
+  route, one numbered step at a time.
 - **[Choosing a provider](getting-started/choosing-a-provider.md)** —
   OpenRouter, Gemini, Claude Code or Ollama: what each costs, what it sees,
   and which to start with.

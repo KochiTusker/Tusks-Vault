@@ -1,0 +1,68 @@
+# What `docker build` may read. The build context is the checkout, and on a
+# real install that checkout holds personal state beside the code: keys, the
+# Discord token, settings naming the operator's folders, lore, diagnostics,
+# grading output. None of it may enter an image, because an image is copied,
+# cached and pushed to registries.
+#
+# Two parts. The first leaves out every file and folder at the root whose name
+# starts with a dot: the running app needs none of them, and that is where
+# per-install secrets and tooling state sit. The second repeats every other
+# rule in .gitignore, word for word: whatever git refuses to track, an image
+# refuses to hold. scripts/docker.test.mjs fails when a .gitignore rule is not
+# covered here, so add new runtime state to both files.
+#
+# Lore/ matters most: only its README is code. Anything else there is a
+# user's campaign (Tusk's Tomes drops exports into Lore/Tomes/), and baked
+# into an image the loader would carry it into the mounted lore folder.
+
+# --- Every dot-file and dot-folder at the root ---
+/.*
+# .gitignore's unanchored dot rules match at any depth; so do these.
+**/.env*
+**/.DS_Store
+
+# --- Dev-only files (.public-exclude), never needed at run time ---
+# An image may one day be pushed somewhere less private than the dev repo, so
+# it holds no more than a public release would. Root dot-entries such as
+# .claude/ are already covered above.
+/CLAUDE.md
+/docs/dev/
+/scripts/site/
+/scripts/codemap.test.mjs
+
+# --- The double-click launchers: they run on the host, never in the image ---
+/docker/
+
+# --- Test suites, never loaded at run time ---
+# Their made-up keys, emails and home folders read like leaked ones to anyone
+# scanning the image. The behaviour harness (scripts/behaviour/*.mjs) stays.
+**/*.test.ts
+**/*.test.tsx
+**/*.test.mjs
+**/__golden__/
+/vitest.config.ts
+/vitest.setup.ts
+
+# --- Mirrored from .gitignore (dot entries at the root are covered above) ---
+node_modules/
+build/
+dist/
+coverage/
+*.log
+/api-keys.json
+/run.log
+/knowledge/
+/clarifications.json
+/clarifications.embeddings.json
+/lore_gaps.json
+/settings.json
+/settings.json.corrupt-*
+/models/
+/Lore/*
+!/Lore/README.md
+/probe*.json
+/results*.json
+/maturity*.json
+/grade*.json
+/site-dist/
+/site-dist-test-*/

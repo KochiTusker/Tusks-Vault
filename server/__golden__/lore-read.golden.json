@@ -1,0 +1,332 @@
+{
+  "lore read golden > folder source, every format": {
+    "bundle": {
+      "stable": "### LORE SOURCE SUMMARY\nThe following 19 document(s) are loaded into your knowledge base: characters.md, chronicle.markdown, d1/d2/d3/d4/d5/d6/d7/d8/deep8.md, data/ledger.json, data/roster.csv, data/roster.tsv, data/tides.yaml, data-old.md, letters/oath.rtf, notes.txt, pages/entity.html, pages/old.htm, pages/river.html, scans/map.pdf, scans/zz-scan2.PDF, sessions/Session 3.docx, sub/logs/kept.md, tides.yml, zz-loud.MD\n\n\n[SOURCE DOCUMENT: characters.md]\n# Characters\nPC-Alpha guards the gate of Place-Delta.\n\n\n[SOURCE DOCUMENT: chronicle.markdown]\nPC-Gamma bought the mill.\n\n\n[SOURCE DOCUMENT: d1/d2/d3/d4/d5/d6/d7/d8/deep8.md]\nEight folders down is read.\n\n\n[SOURCE DOCUMENT: data/ledger.json]\n{\"entries\":[{\"token\":\"Token-01\",\"holder\":\"PC-Beta\"}]}\n\n\n[SOURCE DOCUMENT: data/roster.csv]\nname,role\nPC-Alpha,guard\nPC-Gamma,merchant\n\n\n[SOURCE DOCUMENT: data/roster.tsv]\nname\trole\nPC-Beta\tservant\n\n\n[SOURCE DOCUMENT: data/tides.yaml]\ntide: high\nmoon: silver\n\n\n[SOURCE DOCUMENT: data-old.md]\nOlder ledger notes for Token-02.\n\n\n[SOURCE DOCUMENT: letters/oath.rtf]\nHelvetica; PC-Gamma swore the oath.\n Signed at dusk.\n\n[SOURCE DOCUMENT: notes.txt]\nOrder-Kappa meets at dusk.\n\n\n[SOURCE DOCUMENT: pages/entity.html]\nPC-Alpha &amp; PC-Beta &lt;together&gt;\n\n[SOURCE DOCUMENT: pages/old.htm]\nThe flood of the third year.\n\n[SOURCE DOCUMENT: pages/river.html]\nPlace-Delta A river town with one gate.\n\n[SOURCE DOCUMENT: scans/map.pdf]\nPC-Beta drew the map of Place-Delta\n\n\n\n\n\n[SOURCE DOCUMENT: scans/zz-scan2.PDF]\nPC-Gamma signed the deed\n\n\n\n\n\n[SOURCE DOCUMENT: sessions/Session 3.docx]\nSession 3\n\nPC-Alpha lost the key to Place-Delta.\n\n\n\n[SOURCE DOCUMENT: sub/logs/kept.md]\nA nested logs folder is lore.\n\n\n[SOURCE DOCUMENT: tides.yml]\nflood: third year\n\n\n[SOURCE DOCUMENT: zz-loud.MD]\nUPPERCASE EXTENSIONS ARE READ.\n\n",
+      "perQuery": "",
+      "meta": {
+        "mode": "full",
+        "notesTotal": 19,
+        "notesIncluded": 19,
+        "bytesIncluded": 1805
+      }
+    },
+    "listed": [
+      {
+        "name": "art/portrait.png",
+        "size": 8,
+        "indexed": false
+      },
+      {
+        "name": "backup.zip",
+        "size": 2,
+        "indexed": false
+      },
+      {
+        "name": "characters.md",
+        "size": 54,
+        "indexed": true
+      },
+      {
+        "name": "chronicle.markdown",
+        "size": 26,
+        "indexed": true
+      },
+      {
+        "name": "d1/d2/d3/d4/d5/d6/d7/d8/deep8.md",
+        "size": 28,
+        "indexed": true
+      },
+      {
+        "name": "data-old.md",
+        "size": 33,
+        "indexed": true
+      },
+      {
+        "name": "data/ledger.json",
+        "size": 54,
+        "indexed": true
+      },
+      {
+        "name": "data/roster.csv",
+        "size": 43,
+        "indexed": true
+      },
+      {
+        "name": "data/roster.tsv",
+        "size": 26,
+        "indexed": true
+      },
+      {
+        "name": "data/tides.yaml",
+        "size": 24,
+        "indexed": true
+      },
+      {
+        "name": "empty.md",
+        "size": 0,
+        "indexed": true
+      },
+      {
+        "name": "letters/oath.rtf",
+        "size": 122,
+        "indexed": true
+      },
+      {
+        "name": "notes.txt",
+        "size": 27,
+        "indexed": true
+      },
+      {
+        "name": "pages/entity.html",
+        "size": 46,
+        "indexed": true
+      },
+      {
+        "name": "pages/old.htm",
+        "size": 42,
+        "indexed": true
+      },
+      {
+        "name": "pages/river.html",
+        "size": 147,
+        "indexed": true
+      },
+      {
+        "name": "scans/broken.pdf",
+        "size": 31,
+        "indexed": true
+      },
+      {
+        "name": "scans/map.pdf",
+        "size": 562,
+        "indexed": true
+      },
+      {
+        "name": "scans/zz-scan2.PDF",
+        "size": 551,
+        "indexed": true
+      },
+      {
+        "name": "sessions/Session 3.docx",
+        "size": true,
+        "indexed": true
+      },
+      {
+        "name": "sessions/broken.docx",
+        "size": true,
+        "indexed": true
+      },
+      {
+        "name": "sub/logs/kept.md",
+        "size": 30,
+        "indexed": true
+      },
+      {
+        "name": "tides.yml",
+        "size": 18,
+        "indexed": true
+      },
+      {
+        "name": "zz-loud.MD",
+        "size": 31,
+        "indexed": true
+      }
+    ]
+  },
+  "lore read golden > folder source over the cap, cut on a document boundary": {
+    "stable": {
+      "length": 400415,
+      "sha256": "ad4bcf74e2598361e707c1a1586f09b9f2b840de2a1484056d1cdfb1277de8e2",
+      "markers": [
+        "350 a-first.md",
+        "200382 b-second.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 2 document(s) are loaded into your knowledge base: a-first.md, b-second.md\n\n2 further document(s) exist in this campaign but did NOT fit in this prompt and are NOT available to you: c-third.md, d-small.md. Do not cite them, and do not claim knowledge of their contents. If a question needs one of them, say so.\n\n\n[SOURCE DOCUMENT: a-first.md]\nToken-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Token-01 is entry text for the Order-Kappa ledger. Tok",
+      "tail": "-Kappa ledger. Token-02 is entry text for the Order-Kappa ledger. Token-02 is entry text for the Order-Kappa ledger. Token-02 is entry text for the Order-Kappa ledger. Token-02 is entry text for the Order-Kappa ledger. Token-02 is entry text for the Order-Kappa ledger. Token-02 is entry text for t.\n"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 2,
+      "notesIncluded": 2,
+      "bytesIncluded": 400415
+    }
+  },
+  "lore read golden > folder source at exactly the cap keeps everything": {
+    "stable": {
+      "length": 500101,
+      "sha256": "05ac6224369f5ca1252f674f1a09a8e0b120251c4d5b3eb821cea5da7097eeaa",
+      "markers": [
+        "101 a.md",
+        "500049 b.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 2 document(s) are loaded into your knowledge base: a.md, b.md\n\n\n[SOURCE DOCUMENT: a.md]\nToken-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Tok",
+      "tail": "he Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry text for the Order-Kappa ledger. Token-04 is entry t.\n\n[SOURCE DOCUMENT: b.md]\nPC-Alpha guards the gate.\n\n"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 2,
+      "notesIncluded": 2,
+      "bytesIncluded": 500101
+    }
+  },
+  "lore read golden > folder source one character over the cap drops the last document": {
+    "stable": {
+      "length": 500261,
+      "sha256": "ab2f6083c49277b6831505b749402ba8926677aa5c071815c3b9da02fc296ebb",
+      "markers": [
+        "313 a.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 1 document(s) are loaded into your knowledge base: a.md\n\n1 further document(s) exist in this campaign but did NOT fit in this prompt and are NOT available to you: b.md. Do not cite them, and do not claim knowledge of their contents. If a question needs one of them, say so.\n\n\n[SOURCE DOCUMENT: a.md]\nToken-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa led",
+      "tail": "the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry text for the Order-Kappa ledger. Token-05 is entry t.\n"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 1,
+      "notesIncluded": 1,
+      "bytesIncluded": 500261
+    }
+  },
+  "lore read golden > folder source, first document ends exactly at the cap": {
+    "stable": {
+      "length": 500313,
+      "sha256": "482bdbd0c971f4afe4bb9375455cb0f965b70f5f243f9ca07b41ebb6aa26249b",
+      "markers": [
+        "313 a.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 1 document(s) are loaded into your knowledge base: a.md\n\n1 further document(s) exist in this campaign but did NOT fit in this prompt and are NOT available to you: b.md. Do not cite them, and do not claim knowledge of their contents. If a question needs one of them, say so.\n\n\n[SOURCE DOCUMENT: a.md]\nToken-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa led",
+      "tail": "he Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry text for the Order-Kappa ledger. Token-06 is entry te.\n"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 1,
+      "notesIncluded": 1,
+      "bytesIncluded": 500313
+    }
+  },
+  "lore read golden > folder source, a later document larger than the cap is left out whole": {
+    "stable": {
+      "length": 382,
+      "sha256": "ec86702d14e80211f80436bab068fe6df04a97054f40bb51d780bcfc9c0bf642",
+      "markers": [
+        "324 a-small.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 1 document(s) are loaded into your knowledge base: a-small.md\n\n1 further document(s) exist in this campaign but did NOT fit in this prompt and are NOT available to you: b-huge.md. Do not cite them, and do not claim knowledge of their contents. If a question needs one of them, say so.\n\n\n[SOURCE DOCUMENT: a-small.md]\nPC-Alpha guards the gate.\n\n",
+      "tail": " base: a-small.md\n\n1 further document(s) exist in this campaign but did NOT fit in this prompt and are NOT available to you: b-huge.md. Do not cite them, and do not claim knowledge of their contents. If a question needs one of them, say so.\n\n\n[SOURCE DOCUMENT: a-small.md]\nPC-Alpha guards the gate.\n\n"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 1,
+      "notesIncluded": 1,
+      "bytesIncluded": 382
+    }
+  },
+  "lore read golden > folder source, a lone document larger than the cap": {
+    "stable": {
+      "length": 500551,
+      "sha256": "8669a1b3a8b5c153fa4c4bb988e446140573b78bc94555166fee3653fe65b7cc",
+      "markers": [
+        "551 huge.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 1 document(s) are loaded into your knowledge base: huge.md\n\n\"huge.md\" is TRUNCATED: it is larger than this prompt allows, so only its first 500000 characters are present. Cite it only for what you can actually read above. If a question needs a later part of it, say that you do not have that part.\n\n0 further document(s) exist in this campaign but did NOT fit in this prompt and are NOT available to you: . Do not cite them, and do not claim knowledge of their contents. If a question needs one of them, say so.\n\n\n[SOURCE DOCUMENT: huge.md]\nToken-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 ",
+      "tail": "r the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry text for the Order-Kappa ledger. Token-08 is entry t"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 1,
+      "notesIncluded": 1,
+      "bytesIncluded": 500551
+    }
+  },
+  "lore read golden > folder source, one document larger than the cap": {
+    "stable": {
+      "length": 500561,
+      "sha256": "5390c6a0a7c2c6b3c3129a89beaf2646659ffe8e5999d84fd3e52b8a96ff1cd1",
+      "markers": [
+        "561 huge.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 1 document(s) are loaded into your knowledge base: huge.md\n\n\"huge.md\" is TRUNCATED: it is larger than this prompt allows, so only its first 500000 characters are present. Cite it only for what you can actually read above. If a question needs a later part of it, say that you do not have that part.\n\n1 further document(s) exist in this campaign but did NOT fit in this prompt and are NOT available to you: z-after.md. Do not cite them, and do not claim knowledge of their contents. If a question needs one of them, say so.\n\n\n[SOURCE DOCUMENT: huge.md]\nToken-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger.",
+      "tail": "r the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry text for the Order-Kappa ledger. Token-09 is entry t"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 1,
+      "notesIncluded": 1,
+      "bytesIncluded": 500561
+    }
+  },
+  "lore read golden > whole Obsidian vault over the cap": {
+    "stable": {
+      "length": 500172,
+      "sha256": "f6ae88b182ca9d45b60f8e49682812b927c899483837d2fade73f68f6bf897ff",
+      "markers": [
+        "172 People/PC-Alpha.md",
+        "200223 People/PC-Beta.md",
+        "400272 Places/Place-Delta.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 3 note(s) from your Obsidian vault are loaded into your knowledge base: People/PC-Alpha.md, People/PC-Beta.md, Places/Place-Delta.md\n\n\n[SOURCE DOCUMENT: People/PC-Alpha.md]\n# PC-Alpha\nToken-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 is entry text for the Order-Kappa ledger. Token-11 ",
+      "tail": "ledger. Token-13 is entry text for the Order-Kappa ledger. Token-13 is entry text for the Order-Kappa ledger. Token-13 is entry text for the Order-Kappa ledger. Token-13 is entry text for the Order-Kappa ledger. Token-13 is entry text for the Order-Kappa ledger. Token-13 is entry text for the Order-"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 4,
+      "notesIncluded": 3,
+      "bytesIncluded": 600157
+    }
+  },
+  "lore read golden > whole Obsidian vault at exactly the cap reads one note more": {
+    "stable": {
+      "length": 500153,
+      "sha256": "833c0c89af664a2ee3af6022b95c9e5c9ffdc112b221c2693a1548fda3e29816",
+      "markers": [
+        "153 A/one.md",
+        "166819 A/three.md",
+        "333487 A/two.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 4 note(s) from your Obsidian vault are loaded into your knowledge base: A/one.md, A/three.md, A/two.md, B/four.md\n\n\n[SOURCE DOCUMENT: A/one.md]\nToken-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger. Token-21 is entry text for the Order-Kappa ledger",
+      "tail": " the Order-Kappa ledger. Token-22 is entry text for the Order-Kappa ledger. Token-22 is entry text for the Order-Kappa ledger. Token-22 is entry text for the Order-Kappa ledger. Token-22 is entry text for the Order-Kappa ledger. Token-22 is entry text for the Order-Kappa ledger. Token-22 is entry .\n"
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 4,
+      "notesIncluded": 4,
+      "bytesIncluded": 500045
+    }
+  },
+  "lore read golden > whole Obsidian vault one character over the cap stops there": {
+    "stable": {
+      "length": 500120,
+      "sha256": "0f7d1472c70e14052b04a333ac7aef318733741d9dcb6ce6b3e60dbccbc557e9",
+      "markers": [
+        "120 A/one.md"
+      ],
+      "head": "### LORE SOURCE SUMMARY\nThe following 1 note(s) from your Obsidian vault are loaded into your knowledge base: A/one.md\n\n\n[SOURCE DOCUMENT: A/one.md]\nToken-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the ",
+      "tail": "or the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry text for the Order-Kappa ledger. Token-24 is entry."
+    },
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 2,
+      "notesIncluded": 1,
+      "bytesIncluded": 500001
+    }
+  },
+  "lore read golden > whole Obsidian vault orders notes by path": {
+    "stable": "### LORE SOURCE SUMMARY\nThe following 4 note(s) from your Obsidian vault are loaded into your knowledge base: alpha.md, data-old.md, data/ledger.md, Zeta.md\n\n\n[SOURCE DOCUMENT: alpha.md]\nAlpha note.\n\n[SOURCE DOCUMENT: data-old.md]\nOld note.\n\n[SOURCE DOCUMENT: data/ledger.md]\nLedger note.\n\n[SOURCE DOCUMENT: Zeta.md]\nZeta note.\n",
+    "perQuery": "",
+    "meta": {
+      "mode": "full",
+      "notesTotal": 4,
+      "notesIncluded": 4,
+      "bytesIncluded": 170
+    }
+  }
+}

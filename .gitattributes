@@ -18,6 +18,8 @@
 # The POSIX side is the mirror case: a CR would reach the shebang line and
 # produce "bad interpreter: /usr/bin/env bash^M".
 *.sh   text eol=lf
+# macOS runs a double-clicked .command file with bash; CRLF breaks its shebang.
+*.command text eol=lf
 
 # Binary assets, marked explicitly rather than left to git's NUL-byte sniffing.
 #
@@ -42,3 +44,13 @@
 *.ico   binary
 *.pdf   binary
 *.zip   binary
+
+# Git hooks run under sh, including Git for Windows; CRLF breaks them.
+scripts/hooks/*   text eol=lf
+
+# The container files are read by Docker on Linux, whatever OS checked them
+# out. A CRLF checkout puts a carriage return after every line-continuation
+# backslash in the Dockerfile's shell steps.
+Dockerfile    text eol=lf
+.dockerignore text eol=lf
+scripts/vault-fetch.sh text eol=lf

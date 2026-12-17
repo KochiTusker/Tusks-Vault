@@ -14,17 +14,18 @@ import fs from "node:fs";
 import path from "node:path";
 import mammoth from "mammoth";
 
-const { sectionDocument } = await import("../src/server/knowledge/units.ts");
-const { splitFrontmatter, parseDeclaredEntities, applyDeclarations } = await import(
-  "../src/server/knowledge/doc-frontmatter.ts"
+const { sectionDocument } = await import("../server/features/lore/services/units.ts");
+const { parseDeclaredEntities, applyDeclarations } = await import(
+  "../server/features/lore/services/doc-frontmatter.ts"
 );
+const { splitFrontmatter } = await import("../server/features/lore/services/frontmatter.ts");
 const { buildSurfaceIndex, resolveQuestion, extractCandidateNames, surfaceIndexOfNames, mergeSurfaceIndexes, unresolvedUnitId } =
-  await import("../src/server/knowledge/surface-index.ts");
-const { buildMentionIndex, unitsMentioning } = await import("../src/server/knowledge/mention-index.ts");
-const { extractPassages } = await import("../src/server/knowledge/passages.ts");
-const { findSessions, resolveTemporalQuery } = await import("../src/server/knowledge/sessions.ts");
-const { detectCohortQuery, resolveCohort } = await import("../src/server/knowledge/cohort.ts");
-const { CHARS_PER_TOKEN } = await import("../src/server/knowledge/corpus-stats.ts");
+  await import("../server/features/lore/services/surface-index.ts");
+const { buildMentionIndex, unitsMentioning } = await import("../server/features/lore/services/mention-index.ts");
+const { extractPassages } = await import("../server/features/lore/services/passages.ts");
+const { findSessions, resolveTemporalQuery } = await import("../server/features/lore/services/sessions.ts");
+const { detectCohortQuery, resolveCohort } = await import("../server/features/lore/services/cohort.ts");
+const { CHARS_PER_TOKEN } = await import("../server/features/lore/services/corpus-stats.ts");
 
 const tok = chars => Math.ceil(chars / CHARS_PER_TOKEN);
 const k = chars => `${(tok(chars) / 1000).toFixed(1)}k`;
@@ -214,7 +215,7 @@ for (const q of QUESTIONS) {
 
 // ── optional: actually ask a model, through the Claude Code subscription ──
 if (process.argv.includes("--answer")) {
-  const { runClaudeCode } = await import("../src/server/llm/claude-code-cli.ts");
+  const { runClaudeCode } = await import("../server/features/providers/services/claude-code-cli.ts");
   const { buildPlanPrompt, buildFullPrompt, ask } = await import("./lib/answer-compare.mjs");
 
   const deps = {

@@ -265,8 +265,16 @@ vault_config_override_root() {
   fi
 }
 
-# Read settings.json (if any) for a custom loreFolderPath so we know which
-# user-owned folder to PRESERVE.
+# Read settings.json (if any) for the user-owned lore folders to PRESERVE.
+#
+# BOTH fields. loreFolderPath is the folder-source override; obsidianVaultPath
+# is where the vault source reads from, and it was missing here — so an install
+# whose lore is an Obsidian vault had that vault absent from the preserved
+# list, and the overlap guard could not protect it if it sat inside the repo.
+# A vault is a folder the user edits by hand in another application; it is the
+# last thing that may be deleted by accident.
+#
+# One path per line, so a caller reads it with a while-read loop.
 custom_lore_folder() {
   local settings="$REPO_ROOT/settings.json"
   if [[ ! -f "$settings" ]] || ! command -v node >/dev/null 2>&1; then
@@ -275,8 +283,13 @@ custom_lore_folder() {
   node -e '
     try {
       const s = JSON.parse(require("fs").readFileSync(process.argv[1], "utf-8"));
-      if (s && typeof s.loreFolderPath === "string" && s.loreFolderPath) {
-        process.stdout.write(s.loreFolderPath);
+      const seen = new Set();
+      for (const f of ["loreFolderPath", "obsidianVaultPath"]) {
+        const v = s && s[f];
+        if (typeof v === "string" && v.trim() && !seen.has(v)) {
+          seen.add(v);
+          console.log(v);
+        }
       }
     } catch { /* ignore */ }
   ' "$settings" 2>/dev/null || true
@@ -342,10 +355,13 @@ fi
 # User-owned lore folders — PRESERVE all candidates that exist.
 add_preserved "$REPO_ROOT/Lore"                          "Legacy Lore/ folder"
 add_preserved "$(dirname "$REPO_ROOT")/Tusks-Lore"       "Tusks-Lore (campaign data)"
-CUSTOM_LORE="$(custom_lore_folder)"
-if [[ -n "$CUSTOM_LORE" ]] && [[ -e "$CUSTOM_LORE" ]]; then
+# One path per line now (folder override and/or Obsidian vault), so read them
+# all rather than treating the output as a single path.
+while IFS= read -r CUSTOM_LORE; do
+  [[ -n "$CUSTOM_LORE" ]] || continue
+  [[ -e "$CUSTOM_LORE" ]] || continue
   add_preserved "$CUSTOM_LORE" "Custom lore folder (from settings.json)"
-fi
+done < <(custom_lore_folder)
 
 # Guard C: scrub the deletion list of any path that overlaps a preserved
 # path. Catches the edge case where a user configured loreFolderPath to

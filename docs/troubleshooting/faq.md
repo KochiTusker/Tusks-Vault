@@ -14,8 +14,9 @@ stale.
 
 ### What do I need installed?
 
-**Node.js 20+** and **Git**. Nothing else — no Python, no Docker, no database,
-no admin rights, no paid key. Full walkthrough in
+**Docker**, which is the recommended way to run Vault, or **Node.js 20+** and
+**Git** for the desktop install. Nothing else — no Python, no database, no admin
+rights, no paid key. Full walkthrough in
 [Installation](../getting-started/installation.md).
 
 ### What is the fastest path to a working bot?
@@ -115,9 +116,9 @@ other.
 
 ### Can Tomes use the same lore folder?
 
-Yes — that is the point of the pairing. Put both projects side by side and they
-share the sibling `Tusks-Lore/` folder. Tomes writes into
-`Tusks-Lore/Sessions/<campaign>/`; Vault walks the tree recursively and
+Yes — that is the point of the pairing. Choose the folder once in Tomes and Vault
+follows it. Tomes writes into
+`Sessions/<campaign>/` in that folder; Vault walks the tree recursively and
 surfaces them on the next question. No sync step.
 
 </div>

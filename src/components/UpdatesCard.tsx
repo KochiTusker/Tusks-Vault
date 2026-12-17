@@ -36,6 +36,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { FlameLoader } from "./FlameLoader";
+import { sendJson } from "../lib/api";
 
 interface UpdaterCommit {
   sha: string;
@@ -81,6 +82,15 @@ interface UpdateStatus {
   // to avoid colliding with the legacy `remote: CompactCommit` field above
   // (which is the remote HEAD's commit summary, not the remote identifier).
   remoteName?: string;
+}
+
+/** What the server answers when it is the container image: it cannot update
+ *  itself, so it only says whether a newer release exists. */
+interface ContainerStatus {
+  container: true;
+  current: string;
+  updateUrl: string;
+  result?: { ok: true; latest: string; updateAvailable: boolean } | { ok: false; error: string };
 }
 
 interface ApplyResult {
@@ -205,6 +215,7 @@ interface UpdatesCardProps {
 
 export function UpdatesCard({ devModeUnlocked = false }: UpdatesCardProps = {}) {
   const [status, setStatus] = useState<UpdateStatus | null>(null);
+  const [container, setContainer] = useState<ContainerStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -263,11 +274,7 @@ export function UpdatesCard({ devModeUnlocked = false }: UpdatesCardProps = {}) 
     setAuthError(null);
     setAuthSuccess(null);
     try {
-      const res = await fetch("/api/updater/dev-credential", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: trimmed }),
-      });
+      const res = await sendJson("/api/updater/dev-credential", "POST", { token: trimmed });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         setAuthError(data.reason || `HTTP ${res.status}`);
@@ -306,11 +313,7 @@ export function UpdatesCard({ devModeUnlocked = false }: UpdatesCardProps = {}) 
     setSwitching(true);
     setError(null);
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ updaterRemote: target }),
-      });
+      const res = await sendJson("/api/settings", "POST", { updaterRemote: target });
       if (!res.ok) {
         setError(`Couldn't switch remote: HTTP ${res.status}`);
         return;
@@ -346,7 +349,8 @@ export function UpdatesCard({ devModeUnlocked = false }: UpdatesCardProps = {}) 
         setError(data.error || `HTTP ${res.status}`);
         return;
       }
-      setStatus(data);
+      if (data.container) setContainer(data as ContainerStatus);
+      else setStatus(data);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -385,11 +389,7 @@ export function UpdatesCard({ devModeUnlocked = false }: UpdatesCardProps = {}) 
       // Echo the remote HEAD SHA the user just saw, so a stale tab (status
       // older than upstream) is forced to refetch before applying. The server
       // rejects with 400 if confirmSha doesn't match remoteHead.sha.
-      const res = await fetch("/api/updates/apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmSha: status.remoteHead?.sha ?? null }),
-      });
+      const res = await sendJson("/api/updates/apply", "POST", { confirmSha: status.remoteHead?.sha ?? null });
 
       // Refusal path: server returned a JSON refusal (409, 400, 500) instead
       // of opening the SSE stream. Parse the body as JSON and surface as an
@@ -503,6 +503,10 @@ export function UpdatesCard({ devModeUnlocked = false }: UpdatesCardProps = {}) 
       setRestarting(false);
     }
   };
+
+  if (container) {
+    return <DockerUpdates info={container} checking={checking} error={error} onCheck={() => void refresh(true)} />;
+  }
 
   const pending = status?.pendingCommits.length ?? 0;
   const isBlocked = !!status?.blockedReason && !applying;
@@ -957,6 +961,75 @@ export function UpdatesCard({ devModeUnlocked = false }: UpdatesCardProps = {}) 
       <p className="text-[10px] text-parchment-100/40 mt-3 font-serif">
         Tip: you can also run <code className="font-mono">npm run update</code> from a terminal in this folder — same script.
       </p>
+    </section>
+  );
+}
+
+// The Docker version cannot update itself: Check says whether a newer release
+// exists, and the steps live on one page that is changed in one place.
+function DockerUpdates({ info, checking, error, onCheck }: {
+  info: ContainerStatus;
+  checking: boolean;
+  error: string | null;
+  onCheck: () => void;
+}) {
+  const result = info.result;
+  return (
+    <section className="relative bg-ink-800/30 border border-gold-400/20 rounded-2xl p-6 parchment">
+      <div className="flex items-start gap-4 mb-4">
+        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-verdigris-400/20 flex items-center justify-center text-verdigris-400">
+          <Download size={20} />
+        </div>
+        <div className="flex-1">
+          <h3 className="font-display text-xl text-gold-200 mb-0.5">Updates</h3>
+          <p className="font-serif text-parchment-100/60 text-sm italic">
+            You are running version <code className="font-mono not-italic">{info.current}</code> in Docker. The Docker version is updated from outside the container, so this only checks whether a newer release exists.
+          </p>
+        </div>
+        <button
+          onClick={onCheck}
+          disabled={checking}
+          className="flex-shrink-0 flex items-center gap-2 px-3 py-2 bg-ink-800/60 border border-gold-400/20 hover:border-gold-400/50 disabled:opacity-50 rounded-lg text-xs font-bold text-gold-200 transition-all"
+        >
+          {checking ? <FlameLoader size={12} /> : <RefreshCw size={12} />}
+          {checking ? "Checking…" : "Check"}
+        </button>
+      </div>
+      <div className="space-y-3 text-sm">
+        {error && (
+          <div className="flex items-start gap-2 rounded-md border border-red-500/40 bg-red-500/[0.06] p-3 text-xs">
+            <AlertCircle size={14} className="text-red-400 flex-shrink-0 mt-0.5" />
+            <span className="text-red-200/90">{error}</span>
+          </div>
+        )}
+        {result?.ok === false && (
+          <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/[0.06] p-3 text-xs">
+            <AlertTriangle size={14} className="mt-0.5 flex-shrink-0 text-amber-400" />
+            <span className="text-parchment-100/80">{result.error}</span>
+          </div>
+        )}
+        {result?.ok && !result.updateAvailable && (
+          <div className="flex items-center gap-2 rounded-md border border-green-500/40 bg-green-500/[0.06] p-3 text-xs text-green-200">
+            <CheckCircle2 size={14} />
+            <span className="font-bold">Up to date</span>
+          </div>
+        )}
+        {result?.ok && result.updateAvailable && (
+          <div className="rounded-md border border-verdigris-400/40 bg-verdigris-400/[0.06] p-3 text-xs">
+            <p className="text-sm font-bold text-verdigris-200">
+              Update available: v{result.latest} (you have v{info.current})
+            </p>
+          </div>
+        )}
+        <a
+          href={info.updateUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block text-xs font-bold text-verdigris-300 underline hover:text-verdigris-200"
+        >
+          How to update the Docker version
+        </a>
+      </div>
     </section>
   );
 }

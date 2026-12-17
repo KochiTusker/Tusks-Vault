@@ -12,9 +12,9 @@ deliberately leaves, and the four things it cannot reach.
 
 | Removed | Kept |
 |---|---|
-| `node_modules/`, `dist/` | `Tusks-Lore/` and every document in it |
+| `node_modules/`, `dist/` | Your lore folder and every document in it |
 | The MiniLM model cache (`models/`) | A repo-local `Lore/` folder |
-| `api-keys.json`, `settings.json`, `.env.local` | Any custom lore folder set in `settings.json` |
+| `api-keys.json`, `settings.json`, `.env.local` | The folder you picked as your lore folder (only the choice recorded in `settings.json` goes) |
 | `run.log`, `.port-runtime` | The repo itself — deleting it is your call |
 | Every per-user `tusks-vault` directory (data, config, cache, log, temp) | `clarifications.json`, `lore_gaps.json` and `logs/` inside your lore folder |
 
@@ -81,6 +81,27 @@ These live off your disk. The script prints all four at the end of its run.
   dashboard assets stay until you clear that origin's site settings.
 - **Ollama**, if you installed it. Vault never installed it; use Ollama's own
   uninstaller.
+
+---
+
+## Docker
+
+If you ran Vault as a container, the uninstaller above does not apply; Docker
+holds everything. From the repository folder:
+
+```sh
+docker compose down
+docker image rm tusks-vault          # the image; skip if you build under another name
+docker volume rm tusks-vault_tusks-vault-config tusks-vault_tusks-vault-home
+```
+
+`docker compose down` removes the container and keeps the volumes. The
+`config` volume holds your keys and settings and the `home` volume holds
+Claude Code and its sign-in, so removing them cannot be undone. Your lore
+folder and Obsidian vault are folders on your computer, mounted into the
+container, and stay where they are. The volume names start with the name of
+the folder the repository sits in; `docker volume ls` shows yours if it is not
+called `Tusks-Vault`.
 
 ---
 

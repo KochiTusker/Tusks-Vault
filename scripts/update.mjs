@@ -50,7 +50,7 @@ function err(msg) { process.stderr.write(`[update] ERROR: ${msg}\n`); }
 // .bat shims that need cmd.exe. Skipping the shell sidesteps Node 22's
 // DEP0190 (spawn with shell:true + separate args array concatenates without
 // escaping — a shell-injection risk for any unsanitised arg). It also matches
-// the pattern already established in src/server/util/updater.ts for the
+// the pattern already established in server/features/maintenance/services/updater.ts for the
 // in-process applyUpdate path.
 
 /** Run a command, stream stdout/stderr through this process. Resolves to exit code. */

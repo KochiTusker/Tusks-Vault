@@ -32,7 +32,7 @@ documents. Quoted in USD, because every one of these bills in dollars.
 ## The one lever that matters
 
 **How much lore goes into each prompt.** With the folder source, Vault
-re-reads and re-sends every file under `Tusks-Lore/` on every question,
+re-reads and re-sends every file under your lore folder on every question,
 stopping at the last whole document that fits under `KB_CHAR_LIMIT`
 (500,000 characters). A 30-PDF campaign costs noticeably more per question
 than a 5-PDF one.

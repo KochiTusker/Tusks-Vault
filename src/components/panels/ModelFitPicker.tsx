@@ -30,7 +30,7 @@ import {
   weightsFromPriorities,
   type FitCandidate,
   type Priority,
-} from "../../server/llm/model-fit";
+} from "../../../shared/model-fit";
 
 /** Padding inside the SVG viewbox so corner labels are not clipped. */
 const PAD = 26;
@@ -47,7 +47,7 @@ const DOT_COLOUR: Record<string, string> = {
   F: "#dc2626",
 };
 
-/** Mirrors ContextRequirement in src/server/knowledge/context-requirement.ts.
+/** Mirrors ContextRequirement in server/features/lore/services/context-requirement.ts.
  *  Whether a window is big enough is a fact about this install, not about the
  *  model, so the picker states which install it is talking about. */
 export interface ContextInfo {
@@ -65,7 +65,7 @@ export interface ContextInfo {
 }
 
 /** How much room this install leaves a model, in the terms the hover card
- *  uses. Mirrors Headroom in src/server/llm/model-fit.ts. */
+ *  uses. Mirrors Headroom in server/features/model-catalogue/services/model-fit.ts. */
 const HEADROOM_NOTE: Record<string, string> = {
   tight: "Only just fits your lore — little room to search, and less to answer in.",
   workable: "Comfortable room for your lore.",

@@ -31,6 +31,19 @@ export function readPublicExcludes(repoRoot) {
 }
 
 /**
+ * The npm scripts a release drops: those whose command names a stripped path.
+ * Left in place they would ENOENT on every public clone. One rule, shared by
+ * the release script and the surface golden, which pins the scripts the
+ * published package.json keeps.
+ */
+export function scriptsCallingStrippedPaths(scripts, strippedPaths) {
+  const prefixes = strippedPaths.map((p) => p.replace(/\/+$/, ""));
+  return Object.keys(scripts ?? {}).filter((name) =>
+    prefixes.some((prefix) => String(scripts[name]).includes(prefix)),
+  );
+}
+
+/**
  * True when `filePath` is covered by `exclude` — an exact match, or any
  * path inside an excluded directory.
  */

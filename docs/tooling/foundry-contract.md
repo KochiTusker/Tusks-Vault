@@ -30,7 +30,7 @@ remove the hazard rather than documenting it.
 Both ends assert this contract in their own suites, so a one-sided change fails
 a test rather than a GM's chat command:
 
-- Vault: [src/server/mcp/foundry-contract.test.ts](../../src/server/mcp/foundry-contract.test.ts)
+- Vault: [server/features/mcp-bridge/services/foundry-contract.test.ts](../../server/features/mcp-bridge/services/foundry-contract.test.ts)
   — asserts Vault *serves* what the module expects.
 - Module: `test/vault-contract.test.mjs` — asserts the module *sends* what Vault
   accepts.
@@ -42,7 +42,7 @@ When a change is genuinely breaking, revise the protocol string on both sides.
 They are not the same constant: the module declares a single
 `PROTOCOL_VERSION` (`module/scripts/tusk.js`, currently `2025-06-18`), while
 Vault advertises a *list* — `SUPPORTED_PROTOCOL_VERSIONS` in
-[src/server/mcp/server.ts](../../src/server/mcp/server.ts), currently
+[server/features/mcp-bridge/services/server.ts](../../server/features/mcp-bridge/services/server.ts), currently
 `["2025-06-18", "2025-03-26"]`. Vault keeping the list means an older module
 keeps working across a Vault upgrade; the module refuses to pair when its one
 string is absent from that list, and says "update Tusk's Vault" — a clear

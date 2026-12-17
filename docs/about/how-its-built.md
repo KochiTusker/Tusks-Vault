@@ -2,7 +2,15 @@
 
 ← Back to [README](../../README.md)
 
-How Tusk's Vault turns "an `@`-mention in Discord" into a cited, source-grounded answer.
+How Tusk's Vault turns a question into a cited, source-grounded answer.
+
+The walkthrough below follows a Discord mention because it is the oldest
+surface and the easiest to picture. It is **not** the only one: the same
+pipeline answers `/tusk` in Foundry VTT's chat bar and any MCP client
+(Claude Code, Claude Desktop, anything speaking the protocol). Only the first
+and last steps differ — how the question arrives, and how the answer is
+rendered. Everything between them is one shared `ask()` core, deliberately, so
+that two surfaces can never disagree about what the bot knows.
 
 This page is written to be readable by both seasoned developers and people who've never opened a TypeScript file. Code paths are linked inline so you can dive in where you want; the prose stands on its own if you don't.
 
@@ -26,7 +34,7 @@ This page is written to be readable by both seasoned developers and people who'v
 │                                │      │                           │    │
 │                                │      ▼                           │    │
 │                                │  Prompt assembly:                │    │
-│                                │  - your Tusks-Lore/ documents    │    │
+│                                │  - your lore folder documents    │    │
 │                                │  - top-K relevant clarifications │    │
 │                                │  - canonical 7-rule block        │    │
 │                                │  - the player's question         │    │
@@ -54,19 +62,26 @@ This page is written to be readable by both seasoned developers and people who'v
 
 Step by step, in the order it actually happens.
 
-1. **A player types `@Tusk who is Ser Alric Vane?` in Discord.**
-   The bot's Discord.js client receives a `messageCreate` event — wired up in [src/server/surfaces/discord.ts](../../src/server/surfaces/discord.ts).
+1. **A player asks a question.** On Discord they type `@Tusk who is Ser Alric
+   Vane?` and the discord.js client receives a `messageCreate` event — wired up
+   in [server/features/discord/services/surface.ts](../../server/features/discord/services/surface.ts).
+   At a Foundry table the same question is `/tusk who is Ser Alric Vane?` in
+   the chat bar, which the companion module relays to the MCP bridge in
+   [server/features/mcp-bridge/services/](../../server/features/mcp-bridge/services); an MCP client calls the `ask_lore`
+   tool directly. All three hand the identical question to one `ask()` in
+   [server/features/answer/services/ask.ts](../../server/features/answer/services/ask.ts), and from here to
+   step 7 nothing knows or cares where it came from.
 
-2. **The question is embedded locally** using MiniLM-L6-v2 running on your CPU (no cloud round-trip). The embedding is compared against every stored DM clarification to find any that are *semantically* close — "what happened to Alric?" matches "Ser Alric Vane died in session 6" even though the words are different. See [src/server/clarifications/retrieve.ts](../../src/server/clarifications/retrieve.ts).
+2. **The question is embedded locally** using MiniLM-L6-v2 running on your CPU (no cloud round-trip). The embedding is compared against every stored DM clarification to find any that are *semantically* close — "what happened to Alric?" matches "Ser Alric Vane died in session 6" even though the words are different. See [server/features/campaign-memory/services/clarifications/retrieve.ts](../../server/features/campaign-memory/services/clarifications/retrieve.ts). The same question is embedded only once even when the vault map also needs it, and the vault map file is parsed again only when it changes on disk.
 
-3. **The prompt is assembled**, in [src/server/prompt/assemble.ts](../../src/server/prompt/assemble.ts), from four parts:
+3. **The prompt is assembled**, in [server/features/answer/services/compose.ts](../../server/features/answer/services/compose.ts), from four parts:
 
    - **System instruction** — the base Chronicler prompt, or the active persona.
      The seven core rules are guaranteed by `CANONICAL_RULES_BLOCK` in
-     [system.ts](../../src/server/prompt/system.ts): if a custom persona drops
+     [system.ts](../../server/features/prompt-text/services/system.ts): if a custom persona drops
      them, the block is force-appended at assembly time.
-   - **Lore corpus** — every readable file under `Tusks-Lore/`, via the
-     recursive walker in [loader.ts](../../src/server/knowledge/loader.ts),
+   - **Lore corpus** — every readable file under your lore folder, via the
+     recursive walker in [loader.ts](../../server/features/lore/services/loader.ts),
      each under a `[SOURCE DOCUMENT: <relative path>]` header so the model
      knows which filename to cite.
      - Hard ceiling of `KB_CHAR_LIMIT` (500,000 characters), cut on a
@@ -74,6 +89,15 @@ Step by step, in the order it actually happens.
      - The header then lists only the documents that survived, and names the
        ones that didn't — a header promising a file the model never received
        hands it a citation for free.
+     - A question about a session by its place in time ("what happened last
+       session", "the last three sessions", "session 12") is answered from
+       the session records' numbers and dates, not from which record looks
+       most relevant. The prompt names the session(s) and the file(s) to read
+       them from, and a record the 500,000-character ceiling cut out is added
+       back in full for that question. A one-shot or a run nobody dated is
+       never taken for the latest evening of a longer campaign, and a session
+       number used twice is resolved by date and mentioned. Both lore sources
+       ask the same code: [sessions.ts](../../server/features/lore/services/sessions.ts).
      - On an Obsidian vault with the map switched on, this part is instead a
        one-line digest of every note plus the full text of the notes the
        question selected. See [Obsidian vault](../lore/obsidian-vault.md).
@@ -96,13 +120,13 @@ Step by step, in the order it actually happens.
 
 4. **The chosen LLM adapter is called.**
 
-   - **Which provider** is resolved by [registry.ts](../../src/server/llm/registry.ts). The active key in the Key Vault outranks the saved `provider` setting, and a surface may pin a provider and model of its own on top — so the chat surfaces can answer on a Claude Code subscription while the dashboard keeps using whatever is globally selected.
-   - **Which code** is one file per provider in [src/server/llm/](../../src/server/llm), each implementing the same `LlmAdapter` interface. Every *cloud* adapter wraps its call in the shared 429 / transient-5xx backoff in [retry.ts](../../src/server/llm/retry.ts).
+   - **Which provider** is resolved by [registry.ts](../../server/features/providers/services/registry.ts). The active key in the Key Vault outranks the saved `provider` setting, and a surface may pin a provider and model of its own on top — so the chat surfaces can answer on a Claude Code subscription while the dashboard keeps using whatever is globally selected.
+   - **Which code** is one file per provider in [server/features/providers/services/](../../server/features/providers/services), each implementing the same `LlmAdapter` interface. Every *cloud* adapter wraps its call in the shared 429 / transient-5xx backoff in [retry.ts](../../server/features/providers/services/retry.ts).
    - **Adding a provider** is therefore one new file plus a registry entry.
 
 5. **The reply comes back**, with a citation marker on every factual claim:
 
-   - `[filename]` — content from one of your `Tusks-Lore/` documents (path relative to the lore root, e.g. `Sessions/Curse-of-Strahd/Session-03.docx`).
+   - `[filename]` — content from one of your lore documents (path relative to the lore root, e.g. `Sessions/Curse-of-Strahd/Session-03.docx`).
    - `[clarification: ID]` — a DM clarification you recorded via the dashboard.
    - `[D&D 5e]` — a generic 5th-edition rules answer (e.g. "rolls a d20").
    - `[speculation]` — only when Speculative Mode is on, for character-driven guesses.
@@ -111,11 +135,16 @@ Step by step, in the order it actually happens.
 
 6. **The lore-gap detector** scans the reply for the canonical refusal phrase (*"I am unsure about this detail. I have recorded this as a lore gap for the DM to clarify."*). If found, the question lands in the dashboard's **Lore Gaps** tab so the DM can answer it once and have it remembered forever via the clarification-embedding pipeline.
 
-   A *model decline* is checked first and is deliberately not a lore gap: [src/server/llm/refusal.ts](../../src/server/llm/refusal.ts) recognises "I won't answer that" as its own thing. It says nothing about the chronicle being incomplete, so recording it would put a question in the DM's queue that no clarification could ever close. The decline is still shown to the asker — it's the best explanation available — just labelled rather than filed.
+   A *model decline* is checked first and is deliberately not a lore gap: [server/features/answer/services/refusal.ts](../../server/features/answer/services/refusal.ts) recognises "I won't answer that" as its own thing. It says nothing about the chronicle being incomplete, so recording it would put a question in the DM's queue that no clarification could ever close. The decline is still shown to the asker — it's the best explanation available — just labelled rather than filed.
 
-7. **The reply is posted back to Discord.** Over-2000-character replies get chunked on a regex boundary so the Discord message limit doesn't truncate citations.
+7. **The reply goes back to whichever surface asked.** This is the other half
+   that is surface-specific: Discord chunks replies over 2000 characters on a
+   regex boundary so its message limit cannot truncate a citation; Foundry
+   posts the answer into the chat log — publicly or whispered, per the world's
+   setting — and an MCP client receives it as a tool result. A surface owns
+   presentation and nothing else.
 
-That's the whole flow — no database, no vector store, no remote services beyond the LLM provider itself.
+That's the whole flow — no database, no vector store, no remote services beyond the LLM provider itself. See [Foundry VTT](../surfaces/foundry-vtt.md) for the table-side half, and [Discord](../surfaces/discord.md) for the bot.
 
 </div>
 </details>
@@ -129,15 +158,15 @@ Vault has two layers that are easy to mix up but worth keeping separate in your 
 ### The base product (what runs out of the box)
 
 - **HTTP server** — Express 4 + Vite middleware on a single socket. No separate frontend dev server.
-- **Four LLM connections, of which two take a key** — Gemini and OpenRouter (keyed), Claude Code and Ollama (keyless). Each is one file in `src/server/llm/<provider>.ts` implementing the same `LlmAdapter` interface.
+- **Four LLM connections, of which two take a key** — Gemini and OpenRouter (keyed), Claude Code and Ollama (keyless). Each is one file in `server/features/providers/services/<provider>.ts` implementing the same `LlmAdapter` interface.
 - **Discord bot** — discord.js 14, one client, one message listener.
-- **Chat surfaces** — three of them (`discord`, `foundry`, `mcp`), all answering through one transport-agnostic `ask()` core in `src/server/chat/`. A surface owns presentation and nothing else; two surfaces that disagreed about what the bot knows would be two different bots. Each can be switched off independently, and each can pin its own provider and model.
+- **Chat surfaces** — three of them (`discord`, `foundry`, `mcp`), all answering through one transport-agnostic `ask()` core in `server/features/answer/`. A surface owns presentation and nothing else; two surfaces that disagreed about what the bot knows would be two different bots. Each can be switched off independently, and each can pin its own provider and model.
 - **MCP bridge** — an authenticated Streamable-HTTP endpoint at `/mcp` exposing three tools (`ask_lore`, `search_lore`, `list_sources`). Built for the Foundry module, but any MCP client can use it. See [Foundry VTT](../surfaces/foundry-vtt.md) and the wire contract in [Foundry contract](../tooling/foundry-contract.md).
 - **Local embeddings** — `@huggingface/transformers` running MiniLM-L6-v2 on CPU.
-- **Knowledge loader** — recursive walk over `Tusks-Lore/`, with parsers for PDF, DOCX, MD, plain text, JSON, YAML, CSV, TSV, HTML, RTF. An Obsidian vault can be read instead, strictly read-only.
+- **Knowledge loader** — recursive walk over your lore folder, with parsers for PDF, DOCX, MD, plain text, JSON, YAML, CSV, TSV, HTML, RTF. An Obsidian vault can be read instead, strictly read-only.
 - **Source-grounded prompt** — canonical seven-rule block, force-appended at assembly time.
 - **Security middleware** — host/origin guard, security headers, secret scrubbing, safe-slug guards, loopback-only gating on the routes that act on the host, atomic-write key store.
-- **Persistence** — JSON files on disk, split by what should survive what: campaign state inside the resolved `Tusks-Lore/` folder (so it survives clean reinstalls), per-install state in the platform config directory, and `settings.json` at the repo root.
+- **Persistence** — JSON files on disk, split by what should survive what: campaign state inside the resolved lore folder (so it survives clean reinstalls), per-install state in the platform config directory, and `settings.json` at the repo root.
 - **Dashboard** — React 19 + Tailwind CSS 4 served by the same Express process.
 
 None of this is optional and none of it is a plugin — a fresh clone gives you all of the above. The one thing fetched at runtime is the MiniLM model weights (~25 MB, once, on first boot); no *code* is ever downloaded outside `git pull` / `npm install`.
@@ -171,7 +200,7 @@ Tomes push, player-vs-GM lore scoping) is on the [Roadmap](../../ROADMAP.md).
 
 Off-corpus questions don't get a guess. They get the canonical refusal — **"I am unsure about this detail. I have recorded this as a lore gap for the DM to clarify."** — and the question lands in the dashboard's Lore Gaps tab.
 
-The seven-rule block in [src/server/prompt/system.ts](../../src/server/prompt/system.ts) is **structurally enforced**: `buildSystemInstruction()` checks the finished prompt with `hasCanonicalRules()` and appends `CANONICAL_RULES_BLOCK` whenever any of the seven is missing, so a user-authored persona that dropped them still gets them. There's no configuration toggle that turns citation off.
+The seven-rule block in [server/features/prompt-text/services/system.ts](../../server/features/prompt-text/services/system.ts) is **structurally enforced**: `buildSystemInstruction()` checks the finished prompt with `hasCanonicalRules()` and appends `CANONICAL_RULES_BLOCK` whenever any of the seven is missing, so a user-authored persona that dropped them still gets them. There's no configuration toggle that turns citation off.
 
 ### 2. Semantic clarification memory
 
@@ -188,7 +217,7 @@ Pick the model. Switch any time from the dashboard — no restart, no config fil
 
 There are no direct Anthropic or OpenAI key slots: OpenRouter reaches the same models on one key and one bill, so three credentials to talk to two labs would be work with nothing to show for it.
 
-The adapter pattern lives in [`src/server/llm/`](../../src/server/llm) — each provider implements the same `LlmAdapter` interface, and the registry resolves a single adapter per call. Adding a provider is one new file in that folder plus a registry entry.
+The adapter pattern lives in [`server/features/providers/services/`](../../server/features/providers/services) — each provider implements the same `LlmAdapter` interface, and the registry resolves a single adapter per call. Adding a provider is one new file in that folder plus a registry entry.
 
 Details: **[Choosing a provider](../getting-started/choosing-a-provider.md)**.
 
@@ -260,7 +289,7 @@ src/
     │   └── retry.ts                  Shared 429 / 5xx backoff
     ├── discord/                      Bot client + token inspection (the handler lives in surfaces/)
     ├── knowledge/                    Lore loading
-    │   ├── loader.ts                 Tusks-Lore/ tree walker + document parsers
+    │   ├── loader.ts                 lore folder tree walker + document parsers
     │   └── obsidian/                 Obsidian vault source (READ-ONLY) + the vault map
     ├── embeddings/                   MiniLM embedding + cosine similarity
     ├── clarifications/               DM corrections + semantic retrieval
@@ -270,36 +299,42 @@ src/
     ├── personas/                     Voice presets + user-authored personas
     ├── forge/                        Builds an Obsidian vault out of the lore documents (verbatim, never invents)
     ├── diagnose/                     Scrubbed diagnostic bundle → .diagnose/latest.md
-    ├── integrations/                 Tusk's Tomes companion-app detector + Tusks-Lore folder helper
+    ├── integrations/                 Tusk's Tomes companion-app detector
     ├── config/                       Settings, paths, env loader, per-user app data
     └── util/                         Updater, port-fallback, browser-open, env-file writer,
                                        host-origin-guard, security-headers, loopback-only,
                                        safe-slug, atomic-write, scrub-secrets, log capture
 ```
 
-`server.ts` at the repo root is a six-line entry point that imports `src/server/index.ts` and calls `startServer()`.
+`server.ts` at the repo root is a six-line entry point that imports `server/index.ts` and calls `startServer()`.
 
 </div>
 </details>
 
 <details class="docs-section">
-<summary><h2>📚 The shared `Tusks-Lore/` folder</h2></summary>
+<summary><h2>📚 The shared lore folder</h2></summary>
 <div class="docs-section-body">
 
-Vault's "knowledge directory" — the folder Vault scans for lore documents — resolves at boot via this priority order (implemented in [src/server/config/paths.ts](../../src/server/config/paths.ts)):
+Vault's "knowledge directory" — the folder Vault scans for lore documents — resolves at boot via this priority order (implemented in [server/platform/paths.ts](../../server/platform/paths.ts)):
 
 1. **`TUSKS_VAULT_LORE_PATH`** env var (highest priority — useful for tests and unusual layouts).
-2. **`loreFolderPath`** in `settings.json` (set from the dashboard).
-3. **Sibling `../Tusks-Lore/`** directory (recommended; auto-detected).
-4. **Repo-local `<repo>/Lore/`** — the fallback when none of the above resolve, so a fresh clone has somewhere to put lore before you make a sibling folder.
+2. **`loreFolderPath`** in `settings.json`, set from the dashboard's Lore tab ("Lore folder" card): **Choose folder…** opens your computer's folder window and saves the folder; **Follow Tusk's Tomes' folder** clears it. Either needs a restart of Vault.
+3. **The folder chosen in Tusk's Tomes** on the same computer (Tome of Lore → Choose folder…), read from Tomes' own `lore-location.json`. This is the normal shared setup: choose the folder once in Tomes and Vault follows it. Used only when that folder exists and holds the `tusks-lore.json` marker.
+4. **An older install's `../Tusks-Lore/`** beside the app, only while Tusk's Tomes has recorded no choice. If Tomes is installed and set that folder up, Vault reads it without recording anything (Tomes records it as its choice the first time it starts, and Vault follows). Otherwise (a Vault-only folder, or a container) it is recorded once as `loreFolderPath`. Either way it keeps working, and it is never looked up by name once a choice exists.
+5. **Repo-local `<repo>/Lore/`** — the fallback when none of the above resolve, so a fresh clone has somewhere to put lore. Files there move into a chosen folder on the next restart.
 
-The recommended layout drops a `Tusks-Lore/` folder next to the app:
+A chosen folder that is missing at boot (a synced drive not connected, a renamed folder) is never created: Vault reports it in diagnostics until it is back.
+
+A folder holding a `.tusks-not-lore` file is left out of the corpus. Tomes marks its `Transcripts/` folder this way: cleaned session transcripts are working material, and hours of table talk in every answer's corpus would crowd out the lore.
+
+The lore folder is a folder you pick, with any name and anywhere, a Google Drive folder included:
 
 ```
 parent-dir/
 ├── Tusks-Tomes/        (optional companion — see tomes.md)
-├── Tusks-Vault/        (this repo)
-└── Tusks-Lore/         ← knowledge directory
+└── Tusks-Vault/        (this repo)
+
+Campaign Lore/          ← the folder you picked (any name, any place, e.g. in Google Drive)
     ├── tusks-lore.json (Tomes' consolidated glossary + speaker map;
     │                    filtered from generic ingestion)
     └── Sessions/       (Tomes writes session chronicles here)
@@ -308,11 +343,11 @@ parent-dir/
             └── Session-NN-DATE-condensed.docx
 ```
 
-The dashboard's **Lore** tab has a **"Tusks-Lore folder"** card with a *"Create Tusks-Lore folder"* button — it `mkdir`s the sibling + the `Sessions/` subdir + a starter README, and prompts you to restart so the boot-time probe picks the new location up. (If a sibling already exists the button offers to adopt it instead.)
+The dashboard's **Lore** tab has a **"Lore folder"** card. **Choose folder…** opens your computer's folder window and saves your pick; **Follow Tusk's Tomes' folder** clears it so Vault follows Tomes again. Restart Vault afterwards, because the folder is resolved once at boot. In Docker, the folder mounted at `/srv/Tusks-Lore` (compose `LORE_DIR`, set by the Choose Folders launcher) is the lore folder, and on first boot it is recorded as the settings choice.
 
 Campaign-state files (`clarifications.json`, `clarifications.embeddings.json`, `lore_gaps.json`, `logs/tusks-vault.log`) also live inside the resolved lore folder, so a clean reinstall of Vault keeps all your work. If they are ever found at the repo root instead, boot moves them in once.
 
-Vault walks the entire `Tusks-Lore/` tree recursively, so files at any depth surface as lore — bounded at 5,000 files and 8 directory levels so a mis-pointed folder or a symlink loop can't run away. Some files are skipped from generic ingestion, matched **by basename at any depth** rather than only at the root:
+Vault walks the entire lore folder tree recursively, so files at any depth surface as lore — bounded at 5,000 files and 8 directory levels so a mis-pointed folder or a symlink loop can't run away. Some files are skipped from generic ingestion, matched **by basename at any depth** rather than only at the root:
 
 - **Tomes-managed metadata** — `tusks-lore.json`, and the legacy `glossary.json` / `speakers.json`. Reserved for grounding-context use in a future Vault release, not generic document scanning.
 - **Vault's own state, written into the lore folder** — `clarifications.json`, `clarifications.embeddings.json`, `lore_gaps.json`, `tusks-vault.log`, and the root `logs/` directory. Left unfiltered the bot reads its own list of unanswered questions back as campaign canon, and then cites it.
@@ -326,7 +361,7 @@ Vault walks the entire `Tusks-Lore/` tree recursively, so files at any depth sur
 <summary><h2>🔌 The Tusk's Tomes integration</h2></summary>
 <div class="docs-section-body">
 
-Tomes writes session chronicles into `Tusks-Lore/Sessions/<campaign>/`; Vault
+Tomes writes session chronicles into `Sessions/<campaign>/` in the lore folder; Vault
 walks that tree recursively and surfaces them like any other document. No sync
 step, no import, no coupling in either direction — the shared folder is the
 whole interface.

@@ -138,29 +138,6 @@ export function scanLinesForTokens(file, content, commit = "") {
   return findings;
 }
 
-// ----- Layer: gitleaks over a directory (working tree) -----
-
-export function runGitleaksDir(dir) {
-  const gitleaks = findGitleaks();
-  if (!gitleaks) return { available: false, findings: [] };
-  const result = spawnSync(gitleaks, ["dir", dir, "--redact", "--no-banner"], {
-    encoding: "utf-8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (result.status === 0) return { available: true, findings: [] };
-  return {
-    available: true,
-    findings: [
-      {
-        layer: "gitleaks",
-        file: "",
-        commit: "",
-        detail: (result.stdout + result.stderr).trim().slice(0, 4000),
-      },
-    ],
-  };
-}
-
 // ----- Content sweep: every per-line layer against one file -----
 
 /**

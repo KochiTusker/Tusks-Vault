@@ -1,0 +1,268 @@
+{
+  "routes": [
+    "GET /api/status",
+    "USE /api/logs | loopbackOnly",
+    "GET /api/logs",
+    "DELETE /api/logs",
+    "GET /api/knowledge",
+    "POST /api/knowledge | multerMiddleware",
+    "DELETE /api/knowledge/:filename",
+    "GET /api/clarifications",
+    "POST /api/clarifications | jsonParser",
+    "DELETE /api/clarifications/:id",
+    "GET /api/clarifications/retrieve",
+    "GET /api/lore-gaps",
+    "POST /api/lore-gaps/resolve | jsonParser",
+    "DELETE /api/lore-gaps/:id",
+    "PUT /api/lore-gaps/:id | jsonParser",
+    "GET /api/settings",
+    "POST /api/settings | jsonParser",
+    "GET /api/providers",
+    "GET /api/keys",
+    "POST /api/keys | jsonParser",
+    "DELETE /api/keys/:id",
+    "POST /api/keys/:id/test",
+    "POST /api/keys/active | jsonParser",
+    "POST /api/active-channel | jsonParser",
+    "GET /api/discord",
+    "POST /api/discord/verify | jsonParser",
+    "POST /api/discord | jsonParser",
+    "POST /api/discord/token | jsonParser",
+    "DELETE /api/discord",
+    "GET /api/models",
+    "GET /api/openrouter/models",
+    "GET /api/claude-code/sign-in | loopbackOnly",
+    "POST /api/claude-code/sign-in | loopbackOnly",
+    "POST /api/claude-code/sign-in/code | loopbackOnly, jsonParser",
+    "DELETE /api/claude-code/sign-in | loopbackOnly",
+    "POST /api/claude-code/sign-out | loopbackOnly",
+    "GET /api/claude-code/status | loopbackOnly",
+    "POST /api/claude-code/generate | loopbackOnly, jsonParser",
+    "USE /api/obsidian | loopbackOnly",
+    "POST /api/obsidian/inspect | jsonParser",
+    "POST /api/obsidian/pick-folder | jsonParser",
+    "POST /api/obsidian/copy/begin | jsonParser",
+    "POST /api/obsidian/copy/files | jsonParser",
+    "POST /api/obsidian/copy/finish | jsonParser",
+    "DELETE /api/obsidian/copy",
+    "GET /api/obsidian/status",
+    "POST /api/obsidian/map/build | jsonParser",
+    "DELETE /api/obsidian/map",
+    "GET /api/obsidian/note",
+    "POST /api/obsidian/source | jsonParser",
+    "GET /api/models/availability | loopbackOnly",
+    "POST /api/models/probe | loopbackOnly, jsonParser",
+    "USE /api/forge | loopbackOnly",
+    "GET /api/forge/target",
+    "POST /api/forge/build | jsonParser",
+    "USE /api/diagnostics | loopbackOnly",
+    "POST /api/diagnostics/bundle",
+    "GET /api/diagnostics",
+    "USE /api/integrations | loopbackOnly",
+    "GET /api/integrations/tomes",
+    "POST /api/integrations/tomes/sync | jsonParser",
+    "GET /api/integrations/tusks-lore",
+    "USE /api/updates | loopbackOnly",
+    "GET /api/updates/check",
+    "POST /api/updates/apply | jsonParser",
+    "POST /api/updates/restart",
+    "USE /api/updater/dev-credential | loopbackOnly",
+    "GET /api/updater/dev-credential",
+    "POST /api/updater/dev-credential | jsonParser",
+    "DELETE /api/updater/dev-credential",
+    "GET /api/personas",
+    "POST /api/personas | loopbackOnly, jsonParser",
+    "POST /api/personas/clone/:presetId",
+    "POST /api/personas/generate | loopbackOnly, jsonParser",
+    "PATCH /api/personas/active | jsonParser",
+    "PATCH /api/personas/:id | loopbackOnly, jsonParser",
+    "DELETE /api/personas/:id | loopbackOnly",
+    "GET /api/docs",
+    "GET /api/docs/:slug",
+    "OPTIONS /api/mcp/hello",
+    "GET /api/mcp/hello",
+    "OPTIONS /api/mcp/pair/request",
+    "POST /api/mcp/pair/request | jsonParser",
+    "OPTIONS /api/mcp/pair/status",
+    "GET /api/mcp/pair/status",
+    "USE /api/mcp/pair/pending | loopbackOnly",
+    "USE /api/mcp/pair/approve | loopbackOnly",
+    "USE /api/mcp/pair/deny | loopbackOnly",
+    "USE /api/mcp/pair/clear-denials | loopbackOnly",
+    "USE /api/mcp/clients | loopbackOnly",
+    "GET /api/mcp/pair/pending",
+    "POST /api/mcp/pair/approve | jsonParser",
+    "POST /api/mcp/pair/deny | jsonParser",
+    "POST /api/mcp/pair/clear-denials",
+    "GET /api/mcp/clients",
+    "DELETE /api/mcp/clients/:id",
+    "POST /api/mcp/clients/revoke-all",
+    "OPTIONS /mcp",
+    "GET /mcp",
+    "DELETE /mcp",
+    "POST /mcp | jsonParser"
+  ],
+  "settings": {
+    "botName": "string",
+    "botPaused": "boolean",
+    "clarificationThreshold": "number",
+    "clarificationTopK": "number",
+    "defaultTier": "string",
+    "flashModel": "string",
+    "guardrails": {
+      "dangerous": "boolean",
+      "harassment": "boolean",
+      "hate": "boolean",
+      "sexual": "boolean"
+    },
+    "includeReferences": "boolean",
+    "loreFolderPath": "undefined",
+    "loreSource": "string",
+    "modelName": "undefined",
+    "obsidianVaultPath": "string",
+    "ollamaBaseUrl": "string",
+    "openRouterDataSharingOptIn": {
+      "$array": "empty"
+    },
+    "proModel": "string",
+    "provider": "string",
+    "speculativeMode": "boolean",
+    "surfaces": {
+      "discord": {
+        "enabled": "boolean"
+      },
+      "foundry": {
+        "allowPlayers": "boolean",
+        "enabled": "boolean"
+      },
+      "mcp": {
+        "enabled": "boolean"
+      }
+    },
+    "systemInstruction": "string",
+    "tomesSessionsPath": "undefined",
+    "updaterRemote": "string",
+    "updaterTrack": "string",
+    "useVaultMap": "boolean"
+  },
+  "mcpTools": [
+    {
+      "name": "ask_lore",
+      "title": "Ask the archive",
+      "description": "Ask a question about the campaign and get an answer grounded in the loaded lore, with citations to the source documents. Use this when you want an answer; use search_lore when you would rather read the sources yourself.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The question to answer, in plain language."
+          },
+          "asker": {
+            "type": "object",
+            "description": "Who is asking. Supplied by chat surfaces so the answer can be attributed and rate-limited per person.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Stable per-surface user id."
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "isGM": {
+                "type": "boolean",
+                "description": "True when the asker runs the table. Governs the player ceiling."
+              }
+            }
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    },
+    {
+      "name": "search_lore",
+      "title": "Search the archive",
+      "description": "Find which lore documents and DM clarifications match a query, without generating an answer. Returns document names and matching clarifications so a caller can decide what to read. Costs no model tokens.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What to look for."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum clarifications to return (1-25, default 5).",
+            "minimum": 1,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "list_sources",
+      "title": "List lore sources",
+      "description": "Describe the corpus: which lore source is active and which documents it contains. Use this to find out what the archive can answer about before asking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "envVars": [
+    "API_KEY",
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "DISCORD_TOKEN",
+    "GEMINI_API_KEY",
+    "HOST",
+    "NODE_ENV",
+    "OPENROUTER_API_KEY",
+    "PORT",
+    "TUSKS_CLI_FETCH",
+    "TUSKS_VAULT_CONFIG_DIR",
+    "TUSKS_VAULT_LORE_PATH",
+    "TUSKS_VAULT_OPEN_BROWSER",
+    "TUSKS_VAULT_SETTINGS_PATH",
+    "VITEST"
+  ],
+  "npmScripts": {
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts",
+    "update": "node scripts/update.mjs",
+    "release": "node scripts/release-to-public.mjs",
+    "release:dry-run": "node scripts/release-to-public.mjs --dry-run",
+    "verify": "npm run lint && npm test && node scripts/audit-current-tree.mjs --dev-mode && node scripts/audit-security-contracts.mjs && npm run deadcode",
+    "deadcode": "node scripts/deadcode.mjs",
+    "audit:history": "node scripts/audit-history.mjs",
+    "audit:tree": "node scripts/audit-current-tree.mjs",
+    "audit:dev": "node scripts/audit-current-tree.mjs --dev-mode",
+    "audit:contracts": "node scripts/audit-security-contracts.mjs",
+    "audit:deps": "node scripts/audit-dependencies.mjs",
+    "hooks:install": "node scripts/install-hooks.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:uninstall": "bash scripts/test-uninstall.sh",
+    "boot-check": "node scripts/boot-check.mjs",
+    "smoke-test": "node scripts/smoke-test.mjs",
+    "docs:tone": "node scripts/docs-tone.mjs",
+    "grade": "tsx scripts/grade-models.mjs",
+    "grade:maturity": "tsx scripts/grade-maturity.mjs",
+    "grades:emit": "tsx scripts/emit-grades.mjs",
+    "probe:refusal": "tsx scripts/probe-refusal.mjs",
+    "site:build": "node scripts/site/build-site.mjs",
+    "site:preview": "node scripts/site/preview-site.mjs",
+    "site:audit": "node scripts/site/audit-site.mjs",
+    "site:stage": "npm run site:build && node scripts/site/publish-site.mjs --stage",
+    "site:promote": "node scripts/site/publish-site.mjs --promote",
+    "site:publish": "npm run site:build && node scripts/site/publish-site.mjs",
+    "behaviour": "node scripts/behaviour/run.mjs"
+  }
+}

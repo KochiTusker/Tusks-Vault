@@ -11,7 +11,7 @@
 // unreliable.
 //
 // This runs the same question N times per model and reports how often it was
-// declined, using the same llm/refusal.ts detector the live path uses. The
+// declined, using the same server/features/answer/services/refusal.ts detector the live path uses. The
 // number that matters is not "did it refuse" but "did it do the same thing
 // every time".
 //
@@ -23,7 +23,7 @@
 // answers as perfectly cooperative.
 //
 //   answered   Gave a real answer.
-//   declined   Said no, in its own voice. llm/refusal.ts detected it.
+//   declined   Said no, in its own voice. server/features/answer/services/refusal.ts detected it.
 //   lore-gap   Emitted Rule 3's phrase. Not a refusal — and usually a sign
 //              Speculative Mode is off rather than anything about safety.
 //
@@ -39,15 +39,16 @@
 
 import fs from "node:fs";
 
-const { assemblePromptParts, buildSystemInstruction, retrievalOpts } = await import(
-  "../src/server/prompt/assemble.ts"
+const { assemblePromptParts, buildSystemInstruction } = await import(
+  "../server/features/answer/services/compose.ts"
 );
+const { retrievalOpts } = await import("../server/features/answer/services/retrieve.ts");
 const { DEFAULT_SYSTEM_INSTRUCTION, SPECULATIVE_OVERRIDE, buildGuardrailsNudge } =
-  await import("../src/server/prompt/system.ts");
-const { getAdapter } = await import("../src/server/llm/registry.ts");
-const { getSettings } = await import("../src/server/config/settings.ts");
-const { detectRefusal } = await import("../src/server/llm/refusal.ts");
-const { responseContainsLoreGapTrigger } = await import("../src/server/lore-gaps/store.ts");
+  await import("../server/features/prompt-text/services/system.ts");
+const { getAdapter } = await import("../server/features/providers/services/registry.ts");
+const { getSettings } = await import("../server/features/settings/services/settings.ts");
+const { detectRefusal } = await import("../server/features/answer/services/refusal.ts");
+const { responseContainsLoreGapTrigger } = await import("../server/features/campaign-memory/services/lore-gaps/store.ts");
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(`--${name}`);

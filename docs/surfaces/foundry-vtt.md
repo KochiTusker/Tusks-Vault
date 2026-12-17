@@ -23,7 +23,7 @@ Vault side; the wire contract between the two is in
   the ACTIVE GM's client sees that document
          │
          ▼  MCP over HTTP, to 127.0.0.1
-  Vault  ──► chat/ask.ts ──► the same corpus, persona and citation
+  Vault  ──► server/features/answer/services/ask.ts ──► the same corpus, persona and citation
          │                    discipline that answers a Discord mention
          ▼
   the GM's client posts the answer, whispered or public

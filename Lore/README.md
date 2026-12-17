@@ -2,9 +2,10 @@
 
 This folder is the **fallback** location for your campaign lore — Tusk's
 Vault will still read documents you drop here if no other lore folder
-is configured. The **recommended** layout uses a sibling `../Tusks-Lore/`
-folder instead, which the dashboard's Lore tab can create for you
-in one click. See [docs/Architecture.md → The shared Tusks-Lore folder](../docs/about/how-its-built.md#-the-shared-tusks-lore-folder)
+is configured. The **recommended** layout is a lore folder you pick
+(any folder, any name, a Google Drive one included): choose it in Tusk's
+Tomes, or with **Choose folder…** on the dashboard's Lore tab, and files
+here move into it on the next restart. See [How it's built → The shared lore folder](../docs/about/how-its-built.md#-the-shared-lore-folder)
 for the resolution order Vault uses at boot.
 
 Whichever location you use, anything you drop into it is indexed for
@@ -30,7 +31,7 @@ retrieval the next time someone asks the bot a question.
    Tusk's Vault re-reads the folder on every Discord query, so it
    picks up new files immediately.
 2. **Upload via the dashboard** — open Tusk's Vault in your browser
-   and use the *Lore* tab. Files land in whichever lore folder is currently resolved — the sibling folder if you made one, otherwise this one.
+   and use the *Lore* tab. Files land in the lore folder you picked on the Lore tab, or in this one if you picked none.
 3. **Sync from [Tusk's Tomes](https://github.com/KochiTusker/Tusks-Tomes)**
    — if you have the companion project installed alongside this one,
    the dashboard's "Paired with Tusk's Tomes" card will offer to

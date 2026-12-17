@@ -6,6 +6,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { BookOpen, Zap as ZapIcon, AlertCircle, Trash2, RefreshCw } from "lucide-react";
 import { CardCorners } from "../TtrpgIcons";
+import { sendJson } from "../../lib/api";
 
 export interface Clarification {
   id: string;
@@ -57,11 +58,7 @@ export function CampaignPanel({
   const resolveGap = async (id: string) => {
     if (!gapAnswer.trim()) return;
     try {
-      const res = await fetch("/api/lore-gaps/resolve", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, answer: gapAnswer }),
-      });
+      const res = await sendJson("/api/lore-gaps/resolve", "POST", { id, answer: gapAnswer });
       if (res.ok) {
         setGapAnswer("");
         setResolvingGap(null);
@@ -93,11 +90,7 @@ export function CampaignPanel({
 
   const saveClarificationEdit = async (id: string, question: string, answer: string) => {
     try {
-      const res = await fetch("/api/clarifications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, question, answer }),
-      });
+      const res = await sendJson("/api/clarifications", "POST", { id, question, answer });
       if (res.ok) {
         setEditingClarificationId(null);
         refetchClarifications();
@@ -109,11 +102,7 @@ export function CampaignPanel({
 
   const saveGapEdit = async (id: string, question: string) => {
     try {
-      const res = await fetch(`/api/lore-gaps/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
-      });
+      const res = await sendJson(`/api/lore-gaps/${id}`, "PUT", { question });
       if (res.ok) {
         setEditingGapId(null);
         refetchLoreGaps();
@@ -124,7 +113,7 @@ export function CampaignPanel({
   };
 
   const clearLogs = async () => {
-    if (!confirm("Clear all system logs? The on-disk log file at Tusks-Lore/logs/ will be truncated.")) return;
+    if (!confirm("Clear all system logs? The on-disk log file in your lore folder's logs/ will be truncated.")) return;
     try {
       const res = await fetch("/api/logs", { method: "DELETE" });
       if (res.ok) refetchLogs();
@@ -368,7 +357,7 @@ export function CampaignPanel({
               <div>
                 <h3 className="text-xl font-bold">System Logs</h3>
                 <p className="text-[11px] text-white/40 mt-0.5">
-                  Persisted to <code className="font-mono">Tusks-Lore/logs/tusks-vault.log</code> — survives restarts.
+                  Persisted to <code className="font-mono">logs/tusks-vault.log</code> in your lore folder — survives restarts.
                 </p>
               </div>
               <div className="flex items-center gap-1">

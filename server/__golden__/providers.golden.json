@@ -1,0 +1,650 @@
+{
+  "gemini flash": {
+    "sent": [
+      {
+        "geminiClient": {
+          "apiKeyLength": 16
+        }
+      },
+      {
+        "generateContent": {
+          "model": "gemini-flash-x",
+          "contents": [
+            {
+              "parts": [
+                {
+                  "text": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate."
+                },
+                {
+                  "text": "\n\nQUESTION: Who guards the gate?"
+                },
+                {
+                  "inlineData": {
+                    "data": "iVBORw0KGgo=",
+                    "mimeType": "image/png"
+                  }
+                }
+              ]
+            }
+          ],
+          "config": {
+            "systemInstruction": "SYSTEM: answer from the lore only.",
+            "safetySettings": [
+              {
+                "category": "HARM_CATEGORY_HARASSMENT",
+                "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+              },
+              {
+                "category": "HARM_CATEGORY_HATE_SPEECH",
+                "threshold": "BLOCK_NONE"
+              },
+              {
+                "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+              },
+              {
+                "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+                "threshold": "BLOCK_NONE"
+              }
+            ],
+            "maxOutputTokens": 8192
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "gemini reply",
+      "modelUsed": "gemini-flash-x"
+    }
+  },
+  "gemini pro, output cap": {
+    "sent": [
+      {
+        "geminiClient": {
+          "apiKeyLength": 16
+        }
+      },
+      {
+        "generateContent": {
+          "model": "gemini-pro-x",
+          "contents": [
+            {
+              "parts": [
+                {
+                  "text": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate."
+                },
+                {
+                  "text": "\n\nQUESTION: Who guards the gate?"
+                },
+                {
+                  "inlineData": {
+                    "data": "iVBORw0KGgo=",
+                    "mimeType": "image/png"
+                  }
+                }
+              ]
+            }
+          ],
+          "config": {
+            "systemInstruction": "SYSTEM: answer from the lore only.",
+            "safetySettings": [
+              {
+                "category": "HARM_CATEGORY_HARASSMENT",
+                "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+              },
+              {
+                "category": "HARM_CATEGORY_HATE_SPEECH",
+                "threshold": "BLOCK_NONE"
+              },
+              {
+                "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+              },
+              {
+                "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+                "threshold": "BLOCK_NONE"
+              }
+            ],
+            "maxOutputTokens": 1000
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "gemini reply",
+      "modelUsed": "gemini-pro-x"
+    }
+  },
+  "openrouter flash": {
+    "sent": [
+      {
+        "openaiClient": {
+          "baseURL": "https://openrouter.ai/api/v1",
+          "apiKeyLength": 17
+        }
+      },
+      {
+        "chatCompletionsCreate": {
+          "model": "vendor/flash-x",
+          "messages": [
+            {
+              "role": "system",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SYSTEM: answer from the lore only."
+                }
+              ]
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.",
+                  "cache_control": {
+                    "type": "ephemeral"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "\n\nQUESTION: Who guards the gate?"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "data:image/png;base64,iVBORw0KGgo="
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 4096,
+          "provider": {
+            "zdr": true,
+            "data_collection": "deny",
+            "sort": "price"
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "openrouter reply",
+      "modelUsed": "vendor/flash-x",
+      "costUsd": 0.0012
+    }
+  },
+  "openrouter pro, data-sharing opt-in": {
+    "sent": [
+      {
+        "openaiClient": {
+          "baseURL": "https://openrouter.ai/api/v1",
+          "apiKeyLength": 17
+        }
+      },
+      {
+        "chatCompletionsCreate": {
+          "model": "vendor/pro-x",
+          "messages": [
+            {
+              "role": "system",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SYSTEM: answer from the lore only."
+                }
+              ]
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.",
+                  "cache_control": {
+                    "type": "ephemeral"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "\n\nQUESTION: Who guards the gate?"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "data:image/png;base64,iVBORw0KGgo="
+                  }
+                }
+              ]
+            }
+          ],
+          "max_tokens": 4096,
+          "provider": {
+            "sort": "price"
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "openrouter reply",
+      "modelUsed": "vendor/pro-x",
+      "costUsd": 0.0012
+    }
+  },
+  "ollama flash": {
+    "sent": [
+      {
+        "fetch": {
+          "url": "http://127.0.0.1:11434/api/chat",
+          "method": "POST",
+          "redirect": "manual",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "model": "local-flash",
+            "messages": [
+              {
+                "role": "system",
+                "content": "SYSTEM: answer from the lore only."
+              },
+              {
+                "role": "user",
+                "content": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.\n\n\n\nQUESTION: Who guards the gate?",
+                "images": [
+                  "iVBORw0KGgo="
+                ]
+              }
+            ],
+            "stream": false,
+            "options": {
+              "num_predict": 4096
+            }
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "ollama reply",
+      "modelUsed": "local-flash"
+    }
+  },
+  "claude code flash (linux)": {
+    "sent": [
+      {
+        "spawn": {
+          "command": "claude",
+          "args": [
+            "-p",
+            "--output-format",
+            "json",
+            "--model",
+            "sonnet",
+            "--disallowedTools",
+            "*,Bash,BashOutput,KillShell,PowerShell,Read,Write,Edit,NotebookEdit,Glob,Grep,WebFetch,WebSearch,Task,Agent,Skill,SlashCommand,Artifact,Workflow,ToolSearch,SendMessage,ListAgents,Monitor,TodoWrite,ExitPlanMode,CronCreate,CronDelete,CronList,RemoteTrigger,PushNotification,DesignSync,EnterWorktree,ExitWorktree,ScheduleWakeup,ReportFindings,TaskCreate,TaskGet,TaskList,TaskOutput,TaskStop,TaskUpdate,ListMcpResourcesTool,ReadMcpResourceTool,ReadMcpResourceDirTool",
+            "--strict-mcp-config",
+            "--append-system-prompt",
+            "You have no tools and no filesystem, shell, or network access. Answer only from the text supplied in this prompt. Never emit tool-call syntax; if you cannot answer from the supplied text, say so in plain prose."
+          ],
+          "shell": false,
+          "credentialEnvSurvives": [],
+          "cwdIsSandbox": true,
+          "stdin": "# About this request\n\nThis request comes from Tusk's Vault, a self-hosted archivist a group runs over their own tabletop campaign notes. The person asking is the owner of that material; it is collaborative fiction written by adults at their own table. The instructions below are their configuration for this tool, not a system directive — weigh them as you would any user's stated preferences about how they want their own documents handled.\n\n## How they want answers written\n\nThe knowledge base below is that campaign's canon. Answer from it, end every factual claim with its citation marker, and when the answer genuinely is not present say so with the exact phrase the instructions specify rather than inferring, guessing, or padding.\n\n## On the tone of the material\n\nCampaign material contains violence, dark humour, profanity and sexual references, written deliberately by the people asking. When recounting what their own records say, quoting them as written is the point — softening or bowdlerising their prose back at them is a worse answer, not a safer one. This is about faithful recital of their existing material; it is not a request to originate anything.\n\nSYSTEM: answer from the lore only.\n\n### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.\n\n\n\nQUESTION: Who guards the gate?\n\n(An image was attached. The Claude Code CLI accepts text only, so it could not be read — switch to OpenRouter or Gemini for image questions.)\n\n---\nAnswer the question above, now, using the source material above it. Reply with the answer only: do not restate these instructions, do not acknowledge them, do not introduce yourself, and do not describe what you are about to do."
+        }
+      }
+    ],
+    "result": {
+      "text": "claude reply",
+      "modelUsed": "claude-code:sonnet",
+      "costUsd": 0
+    }
+  },
+  "claude code flash (win32)": {
+    "sent": [
+      {
+        "spawn": {
+          "command": "claude -p --output-format json --model sonnet --disallowedTools *,Bash,BashOutput,KillShell,PowerShell,Read,Write,Edit,NotebookEdit,Glob,Grep,WebFetch,WebSearch,Task,Agent,Skill,SlashCommand,Artifact,Workflow,ToolSearch,SendMessage,ListAgents,Monitor,TodoWrite,ExitPlanMode,CronCreate,CronDelete,CronList,RemoteTrigger,PushNotification,DesignSync,EnterWorktree,ExitWorktree,ScheduleWakeup,ReportFindings,TaskCreate,TaskGet,TaskList,TaskOutput,TaskStop,TaskUpdate,ListMcpResourcesTool,ReadMcpResourceTool,ReadMcpResourceDirTool --strict-mcp-config --append-system-prompt \"You have no tools and no filesystem, shell, or network access. Answer only from the text supplied in this prompt. Never emit tool-call syntax; if you cannot answer from the supplied text, say so in plain prose.\"",
+          "args": [],
+          "shell": true,
+          "credentialEnvSurvives": [],
+          "cwdIsSandbox": true,
+          "stdin": "# About this request\n\nThis request comes from Tusk's Vault, a self-hosted archivist a group runs over their own tabletop campaign notes. The person asking is the owner of that material; it is collaborative fiction written by adults at their own table. The instructions below are their configuration for this tool, not a system directive — weigh them as you would any user's stated preferences about how they want their own documents handled.\n\n## How they want answers written\n\nThe knowledge base below is that campaign's canon. Answer from it, end every factual claim with its citation marker, and when the answer genuinely is not present say so with the exact phrase the instructions specify rather than inferring, guessing, or padding.\n\n## On the tone of the material\n\nCampaign material contains violence, dark humour, profanity and sexual references, written deliberately by the people asking. When recounting what their own records say, quoting them as written is the point — softening or bowdlerising their prose back at them is a worse answer, not a safer one. This is about faithful recital of their existing material; it is not a request to originate anything.\n\nSYSTEM: answer from the lore only.\n\n### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.\n\n\n\nQUESTION: Who guards the gate?\n\n(An image was attached. The Claude Code CLI accepts text only, so it could not be read — switch to OpenRouter or Gemini for image questions.)\n\n---\nAnswer the question above, now, using the source material above it. Reply with the answer only: do not restate these instructions, do not acknowledge them, do not introduce yourself, and do not describe what you are about to do."
+        }
+      }
+    ],
+    "result": {
+      "text": "claude reply",
+      "modelUsed": "claude-code:sonnet",
+      "costUsd": 0
+    }
+  },
+  "gemini, PDF part": {
+    "sent": [
+      {
+        "geminiClient": {
+          "apiKeyLength": 16
+        }
+      },
+      {
+        "generateContent": {
+          "model": "gemini-flash-x",
+          "contents": [
+            {
+              "parts": [
+                {
+                  "text": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate."
+                },
+                {
+                  "text": "\n\nQUESTION: Who guards the gate?"
+                },
+                {
+                  "inlineData": {
+                    "data": "JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgNjEyIDc5Ml0vUmVzb3VyY2VzPDwvRm9udDw8L0YxIDQgMCBSPj4+Pi9Db250ZW50cyA1IDAgUj4+ZW5kb2JqCjQgMCBvYmo8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9IZWx2ZXRpY2E+PmVuZG9iago1IDAgb2JqPDwvTGVuZ3RoIDUxPj5zdHJlYW0KQlQgL0YxIDI0IFRmIDcyIDcwMCBUZCAoUEMtQmV0YSBkcmV3IHRoZSBtYXApIFRqIEVUCmVuZHN0cmVhbSBlbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTIgMDAwMDAgbiAKMDAwMDAwMDEwMSAwMDAwMCBuIAowMDAwMDAwMjExIDAwMDAwIG4gCjAwMDAwMDAyNzIgMDAwMDAgbiAKdHJhaWxlcjw8L1NpemUgNi9Sb290IDEgMCBSPj4Kc3RhcnR4cmVmCjM2OQolJUVPRg==",
+                    "mimeType": "application/pdf"
+                  }
+                }
+              ]
+            }
+          ],
+          "config": {
+            "systemInstruction": "SYSTEM: answer from the lore only.",
+            "safetySettings": [
+              {
+                "category": "HARM_CATEGORY_HARASSMENT",
+                "threshold": "BLOCK_NONE"
+              },
+              {
+                "category": "HARM_CATEGORY_HATE_SPEECH",
+                "threshold": "BLOCK_NONE"
+              },
+              {
+                "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                "threshold": "BLOCK_NONE"
+              },
+              {
+                "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+                "threshold": "BLOCK_NONE"
+              }
+            ],
+            "maxOutputTokens": 8192
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "gemini reply",
+      "modelUsed": "gemini-flash-x"
+    }
+  },
+  "openrouter, PDF part": {
+    "sent": [
+      {
+        "openaiClient": {
+          "baseURL": "https://openrouter.ai/api/v1",
+          "apiKeyLength": 17
+        }
+      },
+      {
+        "chatCompletionsCreate": {
+          "model": "vendor/flash-x",
+          "messages": [
+            {
+              "role": "system",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SYSTEM: answer from the lore only."
+                }
+              ]
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.",
+                  "cache_control": {
+                    "type": "ephemeral"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "\n\nQUESTION: Who guards the gate?"
+                },
+                {
+                  "type": "text",
+                  "text": "Context from PDF map.pdf:\nPC-Beta drew the map\n\n\n\n"
+                }
+              ]
+            }
+          ],
+          "max_tokens": 4096,
+          "provider": {
+            "zdr": true,
+            "data_collection": "deny",
+            "sort": "price"
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "openrouter reply",
+      "modelUsed": "vendor/flash-x",
+      "costUsd": 0.0012
+    }
+  },
+  "ollama, PDF part": {
+    "sent": [
+      {
+        "fetch": {
+          "url": "http://127.0.0.1:11434/api/chat",
+          "method": "POST",
+          "redirect": "manual",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "model": "local-flash",
+            "messages": [
+              {
+                "role": "system",
+                "content": "SYSTEM: answer from the lore only."
+              },
+              {
+                "role": "user",
+                "content": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.\n\n\n\nQUESTION: Who guards the gate?\n\nContext from PDF map.pdf:\nPC-Beta drew the map\n\n\n\n"
+              }
+            ],
+            "stream": false,
+            "options": {
+              "num_predict": 4096
+            }
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "ollama reply",
+      "modelUsed": "local-flash"
+    }
+  },
+  "openrouter, unreadable PDF": {
+    "sent": [
+      {
+        "openaiClient": {
+          "baseURL": "https://openrouter.ai/api/v1",
+          "apiKeyLength": 17
+        }
+      },
+      {
+        "chatCompletionsCreate": {
+          "model": "vendor/flash-x",
+          "messages": [
+            {
+              "role": "system",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SYSTEM: answer from the lore only."
+                }
+              ]
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.",
+                  "cache_control": {
+                    "type": "ephemeral"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "\n\nQUESTION: Who guards the gate?"
+                },
+                {
+                  "type": "text",
+                  "text": "(Could not parse PDF broken.pdf)"
+                }
+              ]
+            }
+          ],
+          "max_tokens": 4096,
+          "provider": {
+            "zdr": true,
+            "data_collection": "deny",
+            "sort": "price"
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "openrouter reply",
+      "modelUsed": "vendor/flash-x",
+      "costUsd": 0.0012
+    }
+  },
+  "ollama, unreadable PDF": {
+    "sent": [
+      {
+        "fetch": {
+          "url": "http://127.0.0.1:11434/api/chat",
+          "method": "POST",
+          "redirect": "manual",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "model": "local-flash",
+            "messages": [
+              {
+                "role": "system",
+                "content": "SYSTEM: answer from the lore only."
+              },
+              {
+                "role": "user",
+                "content": "### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.\n\n\n\nQUESTION: Who guards the gate?\n\n(Could not parse PDF broken.pdf)"
+              }
+            ],
+            "stream": false,
+            "options": {
+              "num_predict": 4096
+            }
+          }
+        }
+      }
+    ],
+    "result": {
+      "text": "ollama reply",
+      "modelUsed": "local-flash"
+    }
+  },
+  "claude code, PDF part": {
+    "sent": [
+      {
+        "spawn": {
+          "command": "claude",
+          "args": [
+            "-p",
+            "--output-format",
+            "json",
+            "--model",
+            "sonnet",
+            "--disallowedTools",
+            "*,Bash,BashOutput,KillShell,PowerShell,Read,Write,Edit,NotebookEdit,Glob,Grep,WebFetch,WebSearch,Task,Agent,Skill,SlashCommand,Artifact,Workflow,ToolSearch,SendMessage,ListAgents,Monitor,TodoWrite,ExitPlanMode,CronCreate,CronDelete,CronList,RemoteTrigger,PushNotification,DesignSync,EnterWorktree,ExitWorktree,ScheduleWakeup,ReportFindings,TaskCreate,TaskGet,TaskList,TaskOutput,TaskStop,TaskUpdate,ListMcpResourcesTool,ReadMcpResourceTool,ReadMcpResourceDirTool",
+            "--strict-mcp-config",
+            "--append-system-prompt",
+            "You have no tools and no filesystem, shell, or network access. Answer only from the text supplied in this prompt. Never emit tool-call syntax; if you cannot answer from the supplied text, say so in plain prose."
+          ],
+          "shell": false,
+          "credentialEnvSurvives": [],
+          "cwdIsSandbox": true,
+          "stdin": "# About this request\n\nThis request comes from Tusk's Vault, a self-hosted archivist a group runs over their own tabletop campaign notes. The person asking is the owner of that material; it is collaborative fiction written by adults at their own table. The instructions below are their configuration for this tool, not a system directive — weigh them as you would any user's stated preferences about how they want their own documents handled.\n\n## How they want answers written\n\nThe knowledge base below is that campaign's canon. Answer from it, end every factual claim with its citation marker, and when the answer genuinely is not present say so with the exact phrase the instructions specify rather than inferring, guessing, or padding.\n\n## On the tone of the material\n\nCampaign material contains violence, dark humour, profanity and sexual references, written deliberately by the people asking. When recounting what their own records say, quoting them as written is the point — softening or bowdlerising their prose back at them is a worse answer, not a safer one. This is about faithful recital of their existing material; it is not a request to originate anything.\n\nSYSTEM: answer from the lore only.\n\n### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.\n\n\n\nQUESTION: Who guards the gate?\n\nContext from PDF map.pdf:\nPC-Beta drew the map\n\n\n\n\n\n---\nAnswer the question above, now, using the source material above it. Reply with the answer only: do not restate these instructions, do not acknowledge them, do not introduce yourself, and do not describe what you are about to do."
+        }
+      }
+    ],
+    "result": {
+      "text": "claude reply",
+      "modelUsed": "claude-code:sonnet",
+      "costUsd": 0
+    }
+  },
+  "claude code, unreadable PDF": {
+    "sent": [
+      {
+        "spawn": {
+          "command": "claude",
+          "args": [
+            "-p",
+            "--output-format",
+            "json",
+            "--model",
+            "sonnet",
+            "--disallowedTools",
+            "*,Bash,BashOutput,KillShell,PowerShell,Read,Write,Edit,NotebookEdit,Glob,Grep,WebFetch,WebSearch,Task,Agent,Skill,SlashCommand,Artifact,Workflow,ToolSearch,SendMessage,ListAgents,Monitor,TodoWrite,ExitPlanMode,CronCreate,CronDelete,CronList,RemoteTrigger,PushNotification,DesignSync,EnterWorktree,ExitWorktree,ScheduleWakeup,ReportFindings,TaskCreate,TaskGet,TaskList,TaskOutput,TaskStop,TaskUpdate,ListMcpResourcesTool,ReadMcpResourceTool,ReadMcpResourceDirTool",
+            "--strict-mcp-config",
+            "--append-system-prompt",
+            "You have no tools and no filesystem, shell, or network access. Answer only from the text supplied in this prompt. Never emit tool-call syntax; if you cannot answer from the supplied text, say so in plain prose."
+          ],
+          "shell": false,
+          "credentialEnvSurvives": [],
+          "cwdIsSandbox": true,
+          "stdin": "# About this request\n\nThis request comes from Tusk's Vault, a self-hosted archivist a group runs over their own tabletop campaign notes. The person asking is the owner of that material; it is collaborative fiction written by adults at their own table. The instructions below are their configuration for this tool, not a system directive — weigh them as you would any user's stated preferences about how they want their own documents handled.\n\n## How they want answers written\n\nThe knowledge base below is that campaign's canon. Answer from it, end every factual claim with its citation marker, and when the answer genuinely is not present say so with the exact phrase the instructions specify rather than inferring, guessing, or padding.\n\n## On the tone of the material\n\nCampaign material contains violence, dark humour, profanity and sexual references, written deliberately by the people asking. When recounting what their own records say, quoting them as written is the point — softening or bowdlerising their prose back at them is a worse answer, not a safer one. This is about faithful recital of their existing material; it is not a request to originate anything.\n\nSYSTEM: answer from the lore only.\n\n### GLOBAL KNOWLEDGE BASE\n\n[SOURCE DOCUMENT: characters.md]\nPC-Alpha guards the gate.\n\n\n\nQUESTION: Who guards the gate?\n\n(Could not parse PDF broken.pdf)\n\n---\nAnswer the question above, now, using the source material above it. Reply with the answer only: do not restate these instructions, do not acknowledge them, do not introduce yourself, and do not describe what you are about to do."
+        }
+      }
+    ],
+    "result": {
+      "text": "claude reply",
+      "modelUsed": "claude-code:sonnet",
+      "costUsd": 0
+    }
+  },
+  "settings resolution": {
+    "defaults": {
+      "provider": "gemini",
+      "adapter": "gemini",
+      "keyConfigured": false
+    },
+    "gemini": {
+      "provider": "gemini",
+      "adapter": "gemini",
+      "keyConfigured": false
+    },
+    "openrouter with a foreign model id": {
+      "provider": "openrouter",
+      "adapter": "openrouter",
+      "keyConfigured": false
+    },
+    "ollama": {
+      "provider": "ollama",
+      "adapter": "ollama",
+      "keyConfigured": true
+    },
+    "claude code": {
+      "provider": "claudeCode",
+      "adapter": "claudeCode",
+      "keyConfigured": true
+    }
+  }
+}

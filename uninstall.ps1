@@ -256,9 +256,18 @@ function Get-CustomLoreFolder {
   if (-not (Test-Path $settingsPath)) { return $null }
   try {
     $s = Get-Content $settingsPath -Raw | ConvertFrom-Json
-    if ($s.loreFolderPath -and (Test-Path $s.loreFolderPath)) {
-      return (Resolve-Path $s.loreFolderPath).Path
+    # BOTH lore locations. loreFolderPath is the folder-source override;
+    # obsidianVaultPath is where the vault source reads from, and it was
+    # missing here — so an install whose lore is an Obsidian vault had that
+    # vault absent from the preserved list, and Guard C could not protect it
+    # if it happened to sit inside the repo. A vault is a folder the user
+    # edits by hand in another application; it is the LAST thing that may be
+    # deleted by accident.
+    $found = @()
+    foreach ($field in @($s.loreFolderPath, $s.obsidianVaultPath)) {
+      if ($field -and (Test-Path $field)) { $found += (Resolve-Path $field).Path }
     }
+    if ($found.Count -gt 0) { return ($found | Select-Object -Unique) }
   } catch {
     # Corrupt settings.json - ignore, fall through.
   }
@@ -308,9 +317,8 @@ if ($override) { Add-ToDelete $override "Per-user config (TUSKS_VAULT_CONFIG_DIR
 # User-owned lore folders - PRESERVE all candidates that exist.
 Add-Preserved (Join-Path $RepoRoot "Lore")                              "Legacy Lore/ folder"
 Add-Preserved (Join-Path (Split-Path -Parent $RepoRoot) "Tusks-Lore")   "Tusks-Lore (campaign data)"
-$customLore = Get-CustomLoreFolder
-if ($customLore) {
-  Add-Preserved $customLore "Custom lore folder (from settings.json)"
+foreach ($customLore in @(Get-CustomLoreFolder)) {
+  if ($customLore) { Add-Preserved $customLore "Custom lore folder (from settings.json)" }
 }
 
 # Guard C: scrub the deletion list of any path that overlaps a preserved
@@ -453,6 +461,16 @@ if (-not $Yes) {
   Write-Host "Your Tusks-Lore / Lore folders and your campaign documents"        -ForegroundColor Green
   Write-Host "will NEVER be touched."                                            -ForegroundColor Green
   Write-Host ""
+  Write-Host "This script does NOT uninstall, downgrade or modify:"              -ForegroundColor Green
+  Write-Host "  - Node.js, npm, or any globally installed npm package."          -ForegroundColor Green
+  Write-Host "  - Git."                                                          -ForegroundColor Green
+  Write-Host "  - Ollama, or any model you downloaded with it."                  -ForegroundColor Green
+  Write-Host "  - Any other application, PATH entry, registry key or service."   -ForegroundColor Green
+  Write-Host "Those are shared tools that other software on this machine may"    -ForegroundColor Green
+  Write-Host "depend on, so removing them is never done for you. If you want"    -ForegroundColor Green
+  Write-Host "them gone as well, run with -Manual for the steps and decide"      -ForegroundColor Green
+  Write-Host "each one yourself."                                                -ForegroundColor Green
+  Write-Host ""
   Write-Host "If you do NOT follow the rules (run from the wrong place, edit"   -ForegroundColor Red
   Write-Host "the script, bypass the safety guards, or ignore an unexpected"    -ForegroundColor Red
   Write-Host "entry in the list above), you accept the risk of unintended"      -ForegroundColor Red
@@ -514,6 +532,28 @@ foreach ($p in $toDelete) {
     continue
   }
   $ok = $false
+
+  # A junction or symlink is a POINTER, not the data. Users relocate
+  # node_modules and the model cache onto another drive this way, so the link
+  # may lead straight into something we must not touch. Delete the link itself
+  # and never recurse through it: `Remove-Item -Recurse` on a reparse point
+  # deleted the TARGET's contents on older Windows PowerShell builds, and the
+  # guards above cannot catch that because the path being deleted looks
+  # entirely ordinary.
+  try {
+    $item = Get-Item -LiteralPath $p.Path -Force -ErrorAction Stop
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+      if ($item.PSIsContainer) { $null = cmd /c "rmdir `"$($p.Path)`"" 2>&1 }
+      else { Remove-Item -LiteralPath $p.Path -Force -ErrorAction Stop }
+      if (-not (Test-Path $p.Path)) {
+        Write-Host " OK (link removed, target left alone)." -ForegroundColor Green
+        continue
+      }
+    }
+  } catch {
+    # Not inspectable - fall through to the normal delete, which is guarded.
+  }
+
   try {
     Remove-Item -LiteralPath $p.Path -Recurse -Force -ErrorAction Stop
     $ok = $true

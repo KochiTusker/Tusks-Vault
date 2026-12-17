@@ -8,7 +8,7 @@
 // structure was the repeated path prefix on every row.
 //
 // Nothing here touches the disk. The vault is read-only (see
-// knowledge/obsidian/readonly-guard.test.ts) and the grouping the user wants is
+// server/features/lore/services/obsidian/readonly-guard.test.ts) and the grouping the user wants is
 // the grouping they already made; this only stops throwing it away on render.
 //
 // Deliberately ONE level deep. A vault nests three or four folders down, and a

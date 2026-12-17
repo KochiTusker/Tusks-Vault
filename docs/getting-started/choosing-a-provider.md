@@ -95,9 +95,21 @@ If you already pay for Claude Pro or Max, Vault can answer through the
 per-token bill; it draws on your plan's usage window like any other Claude
 Code session.
 
-**Setup**: install the Claude Code CLI, run `claude login`, and the option
-appears in the Active Provider picker. Vault never handles your login — it
-only invokes a binary you have already authenticated.
+**Setup**: install the Claude Code CLI, then sign it in from **Settings → API
+keys → Claude Code**: press **Sign in to Claude Code**, open the link it
+shows, approve the sign-in with your Pro/Max plan, paste the code it gives
+you back into the box and press **Finish**. (On the desktop a browser tab may
+open by itself; approving there finishes it too. `claude login` in a terminal
+still works.) The option then appears in the Active Provider picker. Claude
+Code keeps its login where it always does, and Vault never reads or stores
+it; **Sign out** beside the button signs Claude Code out. The sign-in only
+works from the computer Vault runs on.
+
+**On a server with no one to sign in** (a cloud copy), run `claude
+setup-token` once on your own computer and give the server the long-lived
+token it prints in the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. Treat
+it like a password. While it is set, it is the sign-in Claude Code uses, so
+the Claude Code card says so instead of offering Sign in and Sign out.
 
 **What Vault does with the environment**: it strips `ANTHROPIC_API_KEY`,
 `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_BASE_URL` from the child process,

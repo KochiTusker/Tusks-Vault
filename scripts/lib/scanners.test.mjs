@@ -198,7 +198,7 @@ describe("disclosure layer", () => {
   // They are kept as literal strings rather than paraphrases, because the
   // near-misses are the point — see the reversed word order below.
   it("flags the comment shapes that reached the first public release", () => {
-    const f = "src/server/example.ts";
+    const f = "server/example.ts";
     const shipped = [
       "// UTC so a release commit doesn't leak the maintainer's local timezone.",
       "// denylist of the names you are trying to keep off the internet, committed to",

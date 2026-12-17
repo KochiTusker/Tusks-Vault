@@ -17,9 +17,9 @@
 //
 //   npx tsx scripts/free-model-probe.mjs [limit]
 
-const { getCatalogue, isTextModel } = await import("../src/server/llm/openrouter-catalogue.ts");
-const { routingFor } = await import("../src/server/llm/openrouter.ts");
-const { resolveKeyForProvider } = await import("../src/server/keys/store.ts");
+const { getCatalogue, isTextModel } = await import("../server/features/providers/services/openrouter-catalogue.ts");
+const { routingFor } = await import("../server/features/providers/services/openrouter.ts");
+const { resolveKeyForProvider } = await import("../server/features/providers/services/keys/store.ts");
 
 const limit = Number(process.argv[2] ?? 6);
 const key = resolveKeyForProvider("openrouter");
